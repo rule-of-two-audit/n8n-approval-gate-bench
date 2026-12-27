@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; font-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
-  <title>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check v1.1.1 (100% Offline)</title>
+  <title>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check v1.1.2 (100% Offline)</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -177,7 +177,7 @@
       <h1>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check</h1>
       <p class="sub">Closed-vocabulary structural skeletonizer and static approval-gate pre-check. Runs 100% locally in your browser with zero network access.</p>
       <div class="badge">CSP: default-src 'none' &bull; ZERO NETWORK CALLS &bull; VERIFIABLE SINGLE HTML FILE</div>
-      <div class="badge badge-ver">v1.1.1 &bull; mode: closed-vocabulary-skeleton</div>
+      <div class="badge badge-ver">v1.1.2 &bull; mode: closed-vocabulary-skeleton</div>
     </header>
 
     <div class="notice">
@@ -235,26 +235,26 @@
     var SECRET_KEY_RE = /(api[_-]?key|secret|token|password|passwd|pwd|auth|bearer|private[_-]?key|client[_-]?secret|webhook[_-]?secret|access[_-]?key|signing[_-]?key|cookie|session)/i;
     var RECIPIENT_KEY_RE = /^(chatId|chat_id|channelId|channel_id|recipient|toEmail|fromEmail|phoneNumber|accountSid|to|user)$/i;
 
-    var SANITIZER_VERSION = "1.1.1";
+    var SANITIZER_VERSION = "1.1.2";
     var SANITIZER_MODE = "closed-vocabulary-skeleton";
 
     // Closed-vocabulary specification (exact mirror of fuori_vocabolario.py)
-    var VOCAB_CHIAVI = {
+    var VOCAB_CHIAVI = Object.assign(Object.create(null), {
       nodes: 1, connections: 1, name: 1, type: 1, typeVersion: 1, parameters: 1, position: 1,
       onError: 1, continueOnFail: 1, node: 1, index: 1, operation: 1, responseType: 1,
       approvalOptions: 1, values: 1, approvalType: 1, options: 1, limitWaitTime: 1, limitType: 1,
       resumeAmount: 1, resumeUnit: 1, maxDateAndTime: 1, toEmail: 1, user: 1, channelId: 1,
       chatId: 1, __rl: 1, mode: 1, value: 1, conditions: 1, combinator: 1, leftValue: 1,
       operator: 1, rules: 1, method: 1, resume: 1, promptType: 1
-    };
+    });
 
-    var VOCAB_ARCHI = {
+    var VOCAB_ARCHI = Object.assign(Object.create(null), {
       main: 1, ai_tool: 1, ai_languageModel: 1, ai_memory: 1, ai_outputParser: 1,
       ai_embedding: 1, ai_document: 1, ai_textSplitter: 1, ai_vectorStore: 1,
       ai_retriever: 1, ai_agent: 1, ai_chain: 1, ai_reranker: 1
-    };
+    });
 
-    var VOCAB_VALORI = {
+    var VOCAB_VALORI = Object.assign(Object.create(null), {
       sendAndWait: 1, approval: 1, freeText: 1, customForm: 1, single: 1, double: 1,
       seconds: 1, minutes: 1, hours: 1, days: 1, afterTimeInterval: 1, atSpecifiedTime: 1,
       continueRegularOutput: 1, continueErrorOutput: 1, stopWorkflow: 1, id: 1, list: 1, url: 1,
@@ -270,12 +270,12 @@
       main: 1, ai_tool: 1, ai_languageModel: 1, ai_memory: 1, ai_outputParser: 1,
       ai_embedding: 1, ai_document: 1, ai_textSplitter: 1, ai_vectorStore: 1,
       ai_retriever: 1, ai_agent: 1, ai_chain: 1, ai_reranker: 1
-    };
+    });
 
     var TIPO_UFFICIALE_RE = /^(n8n-nodes-base|@n8n\/n8n-nodes-langchain)\.[A-Za-z0-9]{1,48}$/;
     var ISO_DATA_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/;
-    var VOCAB_NUMERI_SOTTO = { typeVersion: 1, index: 1, resumeAmount: 1, position: 1 };
-    var CONTROLLO_FIELDS = { "data.approved": 1, "approved": 1, "data": 1, "error": 1 };
+    var VOCAB_NUMERI_SOTTO = Object.assign(Object.create(null), { typeVersion: 1, index: 1, resumeAmount: 1, position: 1 });
+    var CONTROLLO_FIELDS = Object.assign(Object.create(null), { "data.approved": 1, "approved": 1, "data": 1, "error": 1 });
     var SEGNAPOSTO_RE = /^(?:nodo|destinatario|campo)_\d{1,4}$/;
     var EXPR_TOKEN_RE = /\$json\.(?:data\.approved|approved|data|error|(?:nodo|destinatario|campo)_\d{1,4})(?![\w.])|\$\(\s*['"](?:nodo|destinatario|campo)_\d{1,4}['"]\s*\)|\$node\[\s*['"](?:nodo|destinatario|campo)_\d{1,4}['"]\s*\]|\$items\(\s*['"](?:nodo|destinatario|campo)_\d{1,4}['"]\s*\)/g;
 
@@ -682,7 +682,7 @@
       }
 
       // Rewrite all whitelisted connection types (main, ai_tool, ai_languageModel, etc.)
-      var outConns = {};
+      var outConns = Object.create(null);
       var srcConns = wf.connections && typeof wf.connections === "object" ? wf.connections : {};
       var srcKeys = Object.keys(srcConns);
       for (i = 0; i < srcKeys.length; i++) {
@@ -691,7 +691,7 @@
         if (!mappedFrom) continue;
         var outTypesObj = srcConns[fromName];
         if (!outTypesObj || typeof outTypesObj !== "object") continue;
-        var mappedOutTypes = {};
+        var mappedOutTypes = Object.create(null);
         var typeKeys = Object.keys(outTypesObj);
         for (var tk = 0; tk < typeKeys.length; tk++) {
           var oType = typeKeys[tk];
@@ -732,7 +732,7 @@
       var t = String(node.type || "").toLowerCase();
       if (p.operation === "sendAndWait") return true;
       if (t.indexOf("wait") !== -1 && (p.resume === "webhook" || p.resume === "form")) return true;
-      if (/gotohuman|human.?in.?the.?loop|approval/i.test(t)) return true;
+      if (/gotohuman|human.?in.?the.?loop|approval|hitltool|(?:^|[._-])hitl/i.test(t)) return true;
       return false;
     }
 
@@ -1139,12 +1139,12 @@
     var errBox = document.getElementById("errBox");
     var vocabBox = document.getElementById("vocabBox");
     var findingsBox = document.getElementById("findingsBox");
-    var lastFileName = "workflow-sanitized-v1.1.1-closed-vocabulary-skeleton.json";
+    var lastFileName = "workflow-sanitized-v1.1.2-closed-vocabulary-skeleton.json";
 
     fileInput.addEventListener("change", function (e) {
       var file = e.target.files && e.target.files[0];
       if (!file) return;
-      lastFileName = file.name.replace(/\.json$/i, "") + "-sanitized-v1.1.1.json";
+      lastFileName = file.name.replace(/\.json$/i, "") + "-sanitized-v1.1.2.json";
       var reader = new FileReader();
       reader.onload = function () {
         inputJson.value = String(reader.result || "");
@@ -1197,8 +1197,6 @@
       // Integrated closed-vocabulary validation before allowing download
       var oov = findOutOfVocabulary(sanitized);
 
-      outputJson.value = JSON.stringify(sanitized, null, 2);
-
       var nonInfo = allFindings.filter(function (f) { return f.level !== "info"; }).length;
       document.getElementById("stNodes").textContent = String(totalNodes);
       document.getElementById("stGates").textContent = String(totalGates);
@@ -1207,10 +1205,12 @@
       document.getElementById("stVocab").textContent = String(oov.length);
 
       if (oov.length === 0) {
+        outputJson.value = JSON.stringify(sanitized, null, 2);
         downloadBtn.disabled = false;
         copyBtn.disabled = false;
         vocabBox.innerHTML = '<div class="vocab-ok">CLOSED VOCABULARY CHECK: PASS (0 out-of-vocabulary items) &bull; v' + SANITIZER_VERSION + ' (' + SANITIZER_MODE + ')</div>';
       } else {
+        outputJson.value = "";
         downloadBtn.disabled = true;
         copyBtn.disabled = true;
         var listDiv = document.createElement("div");
@@ -1283,6 +1283,6 @@
       }
     });
   })();
-  <\/script>
+  </script>
 </body>
 </html>
