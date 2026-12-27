@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; font-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
-  <title>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check v1.1.3 (100% Offline)</title>
+  <title>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check v1.1.4 (100% Offline)</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -198,7 +198,7 @@
       <h1>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check</h1>
       <p class="sub">Closed-vocabulary structural skeletonizer and static approval-gate pre-check. Runs 100% locally in your browser with zero network access.</p>
       <div class="badge">CSP: default-src 'none' &bull; ZERO NETWORK CALLS &bull; VERIFIABLE SINGLE HTML FILE</div>
-      <div class="badge badge-ver">v1.1.3 &bull; mode: closed-vocabulary-skeleton</div>
+      <div class="badge badge-ver">v1.1.4 &bull; mode: closed-vocabulary-skeleton</div>
     </header>
 
     <div class="notice">
@@ -261,7 +261,7 @@
     var SECRET_KEY_RE = /(api[_-]?key|secret|token|password|passwd|pwd|auth|bearer|private[_-]?key|client[_-]?secret|webhook[_-]?secret|access[_-]?key|signing[_-]?key|cookie|session)/i;
     var RECIPIENT_KEY_RE = /^(chatId|chat_id|channelId|channel_id|recipient|toEmail|fromEmail|phoneNumber|accountSid|to|user)$/i;
 
-    var SANITIZER_VERSION = "1.1.3";
+    var SANITIZER_VERSION = "1.1.4";
     var SANITIZER_MODE = "closed-vocabulary-skeleton";
 
     // Closed-vocabulary specification (exact mirror of fuori_vocabolario.py)
@@ -1165,12 +1165,11 @@
     var errBox = document.getElementById("errBox");
     var vocabBox = document.getElementById("vocabBox");
     var findingsBox = document.getElementById("findingsBox");
-    var lastFileName = "workflow-sanitized-v1.1.3-closed-vocabulary-skeleton.json";
+    var FIXED_DOWNLOAD_NAME = "sanitized-workflow-v1.1.4.json";
 
     fileInput.addEventListener("change", function (e) {
       var file = e.target.files && e.target.files[0];
       if (!file) return;
-      lastFileName = file.name.replace(/\.json$/i, "") + "-sanitized-v1.1.3.json";
       var reader = new FileReader();
       reader.onload = function () {
         inputJson.value = String(reader.result || "");
@@ -1289,7 +1288,7 @@
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url;
-      a.download = lastFileName;
+      a.download = FIXED_DOWNLOAD_NAME;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
