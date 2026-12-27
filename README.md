@@ -21,13 +21,13 @@ Before sharing any exported n8n workflow JSON (for an audit, issue report, or pe
 - **Single safe submission mode (`closed-vocabulary-skeleton`):** renames nodes to `nodo_01`, `nodo_02`, ..., replaces custom/non-official node types with `personalizzato.nodo`, rewrites all connection types (`main`, `ai_tool`, `ai_languageModel`, etc.) and node references (`$()`, `$node[]`, `$items()`), replaces distinct static recipients with stable placeholders (`destinatario_1`, `destinatario_2`, ...), replaces non-control `$json` fields with `campo_N`, and drops all secrets, PII, business copy, prompts, code, notes, cached selector names, and IDs.
 - **Integrated closed-vocabulary validator:** verifies every emitted key, string, and number against the closed allowlist before allowing export. If any out-of-vocabulary value remains, the UI lists it, **clears the output textarea**, and **blocks Download and Copy**.
 - **Verified leak & structure scores:**
-  - 7th counter-sample (27 canaries): **0/27 leaks**, **5/5 structure**, **0 out-of-vocabulary items**.
-  - Independent unseen real n8n 2.50.20 export (37 canaries): **0/37 leaked**, **5/5 structure**, **0 out-of-vocabulary** (`fuori_vocabolario.py`).
+  - 7th counter-sample (27 canaries): **0/27 leaks**, **5/5 structure** with the revised S4 rule (**4/5** with the original rule), **0 out-of-vocabulary items**.
+  - 8th targeted counter-sample (37 canaries): **0/37 leaks**, **5/5 structure**, **0 out-of-vocabulary items** (`fuori_vocabolario.py`). *(The genuinely unseen corpus is the 3,973 public workflows evaluated in static pre-check calibration.)*
 - **Calibrated static pre-check (`analyzeWorkflow`):** flags ungated `untrusted trigger -> AI/Agent -> external write/send` paths (**0** Rule-of-Two alerts on non-AI workflows), chained timeout gates without reset, `continueOnFail`/`continueRegularOutput` gates, and returns **`NOT_EVALUABLE` / `NON VALUTABILE`** when structural information is incomplete or obscured by opaque code/custom nodes. *(Honest limit: this pre-check flags known static wiring patterns only — never certifies a workflow as safe.)*
 
 ## Free MIT Fail-Closed Approval-Gate Template
 
-Import **`templates/fail-closed-approval-gate.json`** directly into n8n as a starting pattern for gating AI-agent external actions (its `sendAndWait` email gate nodes `t03–t05` are verified **4/4 PASS** on real offline `n8n 2.50.20` inside `bwrap --unshare-net` on carryover+timeout, decline, SMTP 550 error, and positive approve—offline gate-node verification without a live LLM attached to the example AI Agent node):
+Import **`templates/fail-closed-approval-gate.json`** directly into n8n as a starting pattern for gating AI-agent external actions. Note: the imported template stops at the example AI Agent node until you connect an LLM model to it (the offline **4/4 PASS** verification on `n8n 2.50.20` inside `bwrap --unshare-net` tests the `sendAndWait` email gate nodes `t03–t05` directly across carryover+timeout, decline, SMTP 550 error, and positive approve):
 
 - Explicit `data.approved = false` reset and unique `gate_id` binding before the gate,
 - `sendAndWait` approval gate with `limitWaitTime` timeout and `onError: "stopWorkflow"` (fail-closed),
@@ -41,7 +41,7 @@ Import **`templates/fail-closed-approval-gate.json`** directly into n8n as a sta
 | `flussi.json` | The **8 synthetic workflows** (**7 single-gate flows `S1–S7` + 1 chained two-gate flow `S8`**, buggy vs. fixed variants) generated and imported by `banco.mjs`. | `bd6a7dbbed04b6829a94c8f0efb97722ff83ce660ff30873da346ed00d970f75` |
 | `previsioni.json` | Part 1 expected matrix: **40 cells** (8 scenarios x 5 downstream checks). | `3286d2da705ab0cf49639d7a6ce3750b9337dc0feca2fe3180141d4037e16f43` |
 | `previsioni_fila.json` | Part 2 expected matrix: **4 cells** (chained approval gates: buggy vs. fixed, on approve vs. timeout). | `1ab6dc079982a33b68905b50b0104d49549332589af83a57cce6b6571ca557f4` |
-| `sanitizer.html` | Single-file, zero-network browser sanitizer v1.1.2 (closed-vocabulary skeleton, integrated OOV blocker, 0/27 & 0/37 canary leaks, 5/5 structure) & Rule-of-Two / approval-gate pre-check. | `f2a915a2834019dace822ebc9e25a819771fc2e8874fbb69e218fca88a2d5908` |
+| `sanitizer.html` | Single-file, zero-network browser sanitizer v1.1.2 (closed-vocabulary skeleton, integrated OOV blocker, 0/27 & 0/37 canary leaks, 5/5 structure) & Rule-of-Two / approval-gate pre-check. | `e9e6f05afab9c5dd209c1b58adf5c078560024acc1f8e35c8eca49e0fead8db5` |
 | `templates/fail-closed-approval-gate.json` | MIT-licensed, importable n8n workflow template demonstrating fail-closed approval-gate wiring (`data.approved` reset + `gate_id` binding + timeout + strict `IF`), gate nodes `t03–t05` verified 4/4 PASS on real offline `n8n 2.50.20` (no live LLM). | `a7bc46bd8c79a104589315a0e6aaf82e630a87c07b4b56e68dc035a9f68be646` |
 | `LICENSE` | MIT License. | — |
 

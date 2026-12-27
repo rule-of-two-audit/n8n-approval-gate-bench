@@ -162,6 +162,27 @@
       max-height: 200px;
       overflow: auto;
     }
+    .links-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+    }
+    .links-box a {
+      color: #60a5fa;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .links-box a:hover {
+      text-decoration: underline;
+    }
     footer {
       margin-top: 22px;
       padding-top: 14px;
@@ -221,6 +242,11 @@
       <div id="findingsBox">
         <div class="notice">Load a workflow and click <b>Sanitize &amp; Run Pre-Check</b> to see findings.</div>
       </div>
+    </div>
+
+    <div class="links-box">
+      <span><strong>Open-source bench &amp; MIT template:</strong> <a href="https://github.com/rule-of-two-audit/n8n-approval-gate-bench" target="_blank" rel="noopener noreferrer">github.com/rule-of-two-audit/n8n-approval-gate-bench</a></span>
+      <span><strong>Need a 48h offline bench test + ready-to-import fail-closed JSON patch?</strong> <a href="https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=sanitizer&amp;utm_medium=web&amp;utm_campaign=pilot_v1" target="_blank" rel="noopener noreferrer">Pilot (€99) / Agency Pack (€349) &rarr;</a></span>
     </div>
 
     <footer>
