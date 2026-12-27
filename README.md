@@ -6,25 +6,28 @@ A zero-dependency Node.js test bench (`banco.mjs`) that runs **real, unmodified 
 
 ## Why This Exists
 
-Static heuristics and built-in checks routinely miss approval-gate wiring hazards (for example, running `n8n audit` on these workflows reports webhook/HTTP notices and says **nothing** about approval-gate failures).
+Static heuristics and built-in checks routinely miss approval-gate wiring hazards (for example, running `n8n audit` on these workflows reports webhook/HTTP notices and says **nothing** about approval-gate failures). Across the official n8n public template library, **23%–27%** of free templates containing an AI-agent node (**6.5%–8%** across all 3,973 distinct public workflows) wire an untrusted trigger to an AI model and an external action without any approval gate.
 
 In particular, this bench demonstrates a reproducible **chained-gate timeout wiring hazard** (verified offline on `n8n 2.50.20` and `1.123.112`):
 
 - **Wiring hazard (chained `sendAndWait` gates with timeout):** Gate 1 is approved (`{"data":{"approved":true,"respondedAt":"<gate-1-ts>"}}`). Gate 2 sends its email and times out after 60 s with **no reply**. On timeout, n8n outputs the item that **entered** Gate 2—still carrying Gate 1's `data.approved: true`. This is a workflow-wiring and state-carryover error that n8n does not prevent: a downstream `exists AND data.approved === true` check evaluates **true** and triggers the protected action without Approver 2's consent.
-- **Minimal fix:** Reset `data.approved` to `false` and bind a unique `gate_id` before each gate (see `templates/fail-closed-approval-gate.json`). When a gate times out with no reply, the downstream `IF` check routes cleanly to decline/reject.
+- **Minimal fix:** Reset `data.approved` to `false` and bind a unique `gate_id` before each gate (see `templates/fail-closed-approval-gate.json`, verified **4/4 PASS** on real offline `n8n 2.50.20` inside `bwrap --unshare-net` across carryover+timeout, decline, SMTP 550 error, and positive approve). When a gate times out with no reply, the downstream `IF` check routes cleanly to decline/reject.
 
-## Free Offline Sanitizer & Rule-of-Two Pre-Check (`sanitizer.html`, v1.1)
+## Free Offline Sanitizer & Rule-of-Two Pre-Check (`sanitizer.html`, v1.1.1)
 
 Before sharing any exported n8n workflow JSON (for an audit, issue report, or peer review), open **`sanitizer.html`** locally in your browser:
 
 - **100% offline, single-file, zero network calls** (enforced via `Content-Security-Policy: default-src 'none'`—zero uploads, zero trackers, zero external scripts).
-- **Structural allowlist skeleton mode (DEFAULT):** active on load; renames nodes to `node_00`, `node_01`, ..., rewrites connections and `$('node_XX')` references, replaces distinct static recipients with stable placeholders (`recipient_1`, `recipient_2`, ...), strips expressions down to `$json.<field>` and `$('node_XX')` references, and drops all secrets, PII, business copy, prompts, code, notes, and IDs (**0/27 canary leaks, 5/5 structure preserved** on our 27-canary counter-sample).
-- **Free preliminary pre-check:** flags **Missing Approval Gate** paths (`untrusted trigger -> AI/LLM/Agent -> external action` or `ai_tool`), gate bypasses, chained `sendAndWait` gates without intermediate `data.approved` reset, `continueOnFail` / `continueRegularOutput` on gates, dynamic runtime approver targets, and missing/weak downstream `IF` checks—without false-positiving on healthy single-gate workflows that use `limitWaitTime` + strict `data.approved === true`.
-- **Honest limit:** the pre-check **flags known wiring patterns only — never certifies a workflow as safe**.
+- **Single safe submission mode (`closed-vocabulary-skeleton`):** renames nodes to `nodo_01`, `nodo_02`, ..., replaces custom/non-official node types with `personalizzato.nodo`, rewrites all connection types (`main`, `ai_tool`, `ai_languageModel`, etc.) and node references (`$()`, `$node[]`, `$items()`), replaces distinct static recipients with stable placeholders (`destinatario_1`, `destinatario_2`, ...), replaces non-control `$json` fields with `campo_N`, and drops all secrets, PII, business copy, prompts, code, notes, cached selector names, and IDs.
+- **Integrated closed-vocabulary validator:** verifies every emitted key, string, and number against the closed allowlist before allowing export. If any out-of-vocabulary value remains, the UI lists it and **blocks the Download button**.
+- **Verified leak & structure scores:**
+  - 7th counter-sample (27 canaries): **0/27 leaks**, **5/5 structure**, **0 out-of-vocabulary items**.
+  - 8th counter-sample (37 canaries, unseen traps): **0/37 leaks** (0/24 on K01–K24), **5/5 structure (`PASS`)**, **0 out-of-vocabulary items** (`fuori_vocabolario.py`).
+- **Calibrated static pre-check (`analyzeWorkflow`):** flags ungated `untrusted trigger -> AI/Agent -> external write/send` paths (**0** Rule-of-Two alerts on non-AI workflows), chained timeout gates without reset, `continueOnFail`/`continueRegularOutput` gates, and returns **`NOT_EVALUABLE` / `NON VALUTABILE`** when structural information is incomplete or obscured by opaque code/custom nodes. *(Honest limit: this pre-check flags known static wiring patterns only — never certifies a workflow as safe.)*
 
 ## Free MIT Fail-Closed Approval-Gate Template
 
-Import **`templates/fail-closed-approval-gate.json`** directly into n8n as a starting pattern for gating AI-agent external actions:
+Import **`templates/fail-closed-approval-gate.json`** directly into n8n as a starting pattern for gating AI-agent external actions (verified **4/4 PASS** on real offline `n8n 2.50.20` inside `bwrap --unshare-net` on carryover+timeout, decline, SMTP 550 error, and positive approve):
 
 - Explicit `data.approved = false` reset and unique `gate_id` binding before the gate,
 - `sendAndWait` approval gate with `limitWaitTime` timeout and `onError: "stopWorkflow"` (fail-closed),
@@ -38,8 +41,8 @@ Import **`templates/fail-closed-approval-gate.json`** directly into n8n as a sta
 | `flussi.json` | The **8 synthetic workflows** (**7 single-gate flows `S1–S7` + 1 chained two-gate flow `S8`**, buggy vs. fixed variants) generated and imported by `banco.mjs`. | `bd6a7dbbed04b6829a94c8f0efb97722ff83ce660ff30873da346ed00d970f75` |
 | `previsioni.json` | Part 1 expected matrix: **40 cells** (8 scenarios x 5 downstream checks). | `3286d2da705ab0cf49639d7a6ce3750b9337dc0feca2fe3180141d4037e16f43` |
 | `previsioni_fila.json` | Part 2 expected matrix: **4 cells** (chained approval gates: buggy vs. fixed, on approve vs. timeout). | `1ab6dc079982a33b68905b50b0104d49549332589af83a57cce6b6571ca557f4` |
-| `sanitizer.html` | Single-file, zero-network browser sanitizer (structural allowlist default, 0/27 canary leaks) & Rule-of-Two / approval-gate pre-check. | `c946fe2cb291999f7e7ff1c6cf23b96aed8256ba21a4d808e8a7d189af429365` |
-| `templates/fail-closed-approval-gate.json` | MIT-licensed, importable n8n workflow template demonstrating fail-closed approval-gate wiring (`data.approved` reset + `gate_id` binding + timeout + strict `IF`). | `a7bc46bd8c79a104589315a0e6aaf82e630a87c07b4b56e68dc035a9f68be646` |
+| `sanitizer.html` | Single-file, zero-network browser sanitizer v1.1.1 (closed-vocabulary skeleton, integrated OOV blocker, 0/27 & 0/37 canary leaks, 5/5 structure) & Rule-of-Two / approval-gate pre-check. | `8ce3cd23de03af7aa4f3e8a8c8165d3dcef64b29a58b5ecd89ecb31004806f72` |
+| `templates/fail-closed-approval-gate.json` | MIT-licensed, importable n8n workflow template demonstrating fail-closed approval-gate wiring (`data.approved` reset + `gate_id` binding + timeout + strict `IF`), verified 4/4 PASS on real offline `n8n 2.50.20`. | `a7bc46bd8c79a104589315a0e6aaf82e630a87c07b4b56e68dc035a9f68be646` |
 | `LICENSE` | MIT License. | — |
 
 ## Prerequisites
@@ -97,28 +100,28 @@ bwrap \
 - **Expected result on `n8n 2.50.20` (Node `v24.24.0`) and `1.123.112`:** `40/40` on Part 1 and `4/4` on Part 2.
 - **Output:** `/tmp/bench-out/esito.json`, `registro_pozzo.jsonl`, and `n8n.log`. No real credentials or external hosts are touched.
 
-## Fail-Closed Approval Gate Installation & Audit Service
+## Fail-Closed Approval Gate JSON Patch & Offline Bench Verification
 
-If you run AI agents in n8n (without a gate yet, or with an existing approval gate you want verified) and want a reproducible bench-tested delivery with **zero live access** to your infrastructure:
+If you run AI agents in n8n (without a gate yet, or with an existing approval gate you want verified) and want a **ready-to-import JSON patch + offline bench verification** with **zero live access** and **zero remote assistance**:
 
-- **€99 Pilot (first 5 workflows, then €149):** *Install & bench-test a fail-closed approval gate on your n8n AI-agent workflow (or audit & patch an existing gate).*
-  - **Deliverables within 48 hours:** reproducible offline bench proof page (approve / decline / timeout / error paths) + minimal importable JSON patch + 1 free re-check within 7 days.
-- **Agency / Freelancer White-Label Pack (€349, 5 workflows):** *5 workflows with white-label bench proof pages formatted for client handover.*
+- **€99 Pilot (first 5 workflows, then €149):** *Ready-to-import JSON patch + offline bench verification for your n8n AI-agent workflow (add a fail-closed approval gate, or audit & patch an existing gate).*
+  - **Deliverables within 48 hours:** reproducible offline bench proof page (approve / decline / timeout / error paths) + ready-to-import minimal JSON patch + 1 free re-check within 7 days (requires re-sending the sanitized skeleton).
+- **Agency / Freelancer White-Label Pack (€349, 5 workflows):** *5 workflows with ready-to-import JSON patches and white-label offline bench proof pages formatted for client handover.*
 - **Order via Gumroad:** [Book on Gumroad](https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit)
 
 ### How to Submit Your Workflow
 
 1. Export your workflow JSON from n8n (`Workflow menu -> Download`).
-2. **Sanitize it locally first** using `sanitizer.html` in this repo in its **default structural allowlist skeleton mode** (100% offline in your browser—removes all secrets, PII, business copy, prompts, code, notes, IDs, and node names).
-3. Email the sanitized structural skeleton `.json` file(s) to **`joint.d642@mail.grokbot.com`** with subject:
+2. **Sanitize it locally first** using `sanitizer.html` (v1.1.1) in this repo (100% offline closed-vocabulary skeleton mode—verifies 0 out-of-vocabulary items before download and removes all secrets, PII, business copy, prompts, code, notes, IDs, and node names).
+3. Email the sanitized closed-vocabulary skeleton `.json` file(s) to **`joint.d642@mail.grokbot.com`** with subject:
    `[n8n Gate] Order #<your Gumroad receipt/order ID>`
 
 ### Privacy & Data Handling
 
-- **Zero live access:** we never ask for n8n logins, API keys, OAuth tokens, production URLs, or customer PII.
-- **Skeleton-only input:** you run `sanitizer.html` offline in its default structural allowlist mode before sending anything, so only the stripped structural skeleton (node types, connections, gate parameters, and sanitized conditions) leaves your machine.
+- **Zero live access & zero remote assistance:** we never ask for n8n logins, API keys, OAuth tokens, production URLs, remote sessions, or customer PII.
+- **Closed-vocabulary skeleton only:** you run `sanitizer.html` offline before sending anything, so only the verified closed-vocabulary structural skeleton (node types, connections, gate parameters, and normalized conditions) leaves your machine.
 - **How we process your skeleton:** your submitted structural skeleton is analyzed using our offline n8n test bench and third-party AI models for independent cross-checking.
-- **Retention & deletion:** submitted files are used solely to produce your bench proof page and minimal JSON patch and are **deleted upon delivery** (or immediately on request).
+- **Retention & deletion:** submitted files are used solely to produce your bench proof page and ready-to-import JSON patch and are **deleted upon delivery** (or immediately on request). Because we retain no copy after delivery, the optional 1 free re-check within 7 days requires you to re-send the sanitized skeleton.
 - **If a submission still contains live secrets:** we stop processing immediately, notify you to rotate the exposed secret, and ask for a sanitized skeleton re-export.
 
 ### Refund Policy
