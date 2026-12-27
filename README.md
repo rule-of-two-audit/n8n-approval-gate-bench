@@ -13,7 +13,7 @@ In particular, this bench demonstrates a reproducible **chained-gate timeout wir
 - **Wiring hazard (chained `sendAndWait` gates with timeout):** Gate 1 is approved (`{"data":{"approved":true,"respondedAt":"<gate-1-ts>"}}`). Gate 2 sends its email and times out after 60 s with **no reply**. On timeout, n8n outputs the item that **entered** Gate 2—still carrying Gate 1's `data.approved: true`. This is a workflow-wiring and state-carryover error that n8n does not prevent: a downstream `exists AND data.approved === true` check evaluates **true** and triggers the protected action without Approver 2's consent.
 - **Minimal fix:** Reset `data.approved` to `false` and bind a unique `gate_id` before each gate (see `templates/fail-closed-approval-gate.json`, whose `sendAndWait` email gate nodes `t03–t05` are verified **4/4 PASS** on real offline `n8n 2.50.20` inside `bwrap --unshare-net` across carryover+timeout, decline, SMTP 550 error, and positive approve—testing the gate wiring directly, not a live LLM connected to the example AI Agent node). When a gate times out with no reply, the downstream `IF` check routes cleanly to decline/reject.
 
-## Free Offline Sanitizer & Rule-of-Two Pre-Check (`sanitizer.html`, v1.1.2)
+## Free Offline Sanitizer & Rule-of-Two Pre-Check (`sanitizer.html`, v1.1.3)
 
 Before sharing any exported n8n workflow JSON (for an audit, issue report, or peer review), open **`sanitizer.html`** locally in your browser—or launch it in 1 click via GitHub Pages at **[rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html)** (still 100% client-side with `Content-Security-Policy: default-src 'none'`):
 
@@ -22,7 +22,8 @@ Before sharing any exported n8n workflow JSON (for an audit, issue report, or pe
 - **Integrated closed-vocabulary validator:** verifies every emitted key, string, and number against the closed allowlist before allowing export. If any out-of-vocabulary value remains, the UI lists it, **clears the output textarea**, and **blocks Download and Copy**.
 - **Verified leak & structure scores:**
   - 7th counter-sample (27 canaries): **0/27 leaks**, **5/5 structure** with the revised S4 rule (**4/5** with the original rule), **0 out-of-vocabulary items**.
-  - 8th targeted counter-sample (37 canaries): **0/37 leaks**, **5/5 structure**, **0 out-of-vocabulary items** (`fuori_vocabolario.py`). *(The genuinely unseen corpus is the 3,973 public workflows evaluated in static pre-check calibration.)*
+  - 8th targeted counter-sample (37 canaries): **0/37 leaks**, **5/5 structure**, **0 out-of-vocabulary items** (`fuori_vocabolario.py`).
+  - Independent check on 3,973 public workflows not used to build the sanitizer: no exceptions, no out-of-vocabulary output; only official node-type names and three control expressions survive verbatim.
 - **Calibrated static pre-check (`analyzeWorkflow`):** flags ungated `untrusted trigger -> AI/Agent -> external write/send` paths (**0** Rule-of-Two alerts on non-AI workflows), chained timeout gates without reset, `continueOnFail`/`continueRegularOutput` gates, and returns **`NOT_EVALUABLE` / `NON VALUTABILE`** when structural information is incomplete or obscured by opaque code/custom nodes. *(Honest limit: this pre-check flags known static wiring patterns only — never certifies a workflow as safe.)*
 
 ## Free MIT Fail-Closed Approval-Gate Template
@@ -41,7 +42,7 @@ Import **`templates/fail-closed-approval-gate.json`** directly into n8n as a sta
 | `flussi.json` | The **8 synthetic workflows** (**7 single-gate flows `S1–S7` + 1 chained two-gate flow `S8`**, buggy vs. fixed variants) generated and imported by `banco.mjs`. | `bd6a7dbbed04b6829a94c8f0efb97722ff83ce660ff30873da346ed00d970f75` |
 | `previsioni.json` | Part 1 expected matrix: **40 cells** (8 scenarios x 5 downstream checks). | `3286d2da705ab0cf49639d7a6ce3750b9337dc0feca2fe3180141d4037e16f43` |
 | `previsioni_fila.json` | Part 2 expected matrix: **4 cells** (chained approval gates: buggy vs. fixed, on approve vs. timeout). | `1ab6dc079982a33b68905b50b0104d49549332589af83a57cce6b6571ca557f4` |
-| `sanitizer.html` | Single-file, zero-network browser sanitizer v1.1.2 (closed-vocabulary skeleton, integrated OOV blocker, 0/27 & 0/37 canary leaks, 5/5 structure) & Rule-of-Two / approval-gate pre-check. | `e9e6f05afab9c5dd209c1b58adf5c078560024acc1f8e35c8eca49e0fead8db5` |
+| `sanitizer.html` | Single-file, zero-network browser sanitizer v1.1.3 (closed-vocabulary skeleton, integrated OOV blocker, 0/27 & 0/37 canary leaks, 5/5 structure) & Rule-of-Two / approval-gate pre-check. | `bba833acc5f2a1b983edca6fd2c1ccec92a64e097376efeec2ab2e9f1a8eb7bb` |
 | `templates/fail-closed-approval-gate.json` | MIT-licensed, importable n8n workflow template demonstrating fail-closed approval-gate wiring (`data.approved` reset + `gate_id` binding + timeout + strict `IF`), gate nodes `t03–t05` verified 4/4 PASS on real offline `n8n 2.50.20` (no live LLM). | `a7bc46bd8c79a104589315a0e6aaf82e630a87c07b4b56e68dc035a9f68be646` |
 | `LICENSE` | MIT License. | — |
 
@@ -112,7 +113,7 @@ If you run AI agents in n8n (without a gate yet, or with an existing approval ga
 ### How to Submit Your Workflow
 
 1. Export your workflow JSON from n8n (`Workflow menu -> Download`).
-2. **Sanitize it locally first** using `sanitizer.html` (v1.1.2) in this repo (100% offline closed-vocabulary skeleton mode—verifies 0 out-of-vocabulary items before download and removes all secrets, PII, business copy, prompts, code, notes, IDs, and node names).
+2. **Sanitize it locally first** using `sanitizer.html` (v1.1.3) in this repo (100% offline closed-vocabulary skeleton mode—verifies 0 out-of-vocabulary items before download and removes all secrets, PII, business copy, prompts, code, notes, IDs, and node names).
 3. Email the sanitized closed-vocabulary skeleton `.json` file(s) to **`joint.d642@mail.grokbot.com`** with subject:
    `[n8n Gate] Order #<your Gumroad receipt/order ID>`
 
