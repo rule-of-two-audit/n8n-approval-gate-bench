@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none';" />
-  <title>n8n Workflow Offline Sanitizer &amp; Rule-of-Two Pre-Check</title>
+  <title>n8n Workflow Offline Sanitizer &amp; Rule-of-Two Pre-Check (v1.1)</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -88,6 +88,7 @@
     input[type="file"] { display: none; }
     .opts { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0; font-size: 0.86rem; color: var(--muted); }
     .opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .opts label.primary-opt { color: var(--ok); font-weight: 600; }
     .notice {
       margin-top: 14px;
       padding: 10px 12px;
@@ -131,11 +132,12 @@
     <div>
       <span class="badge">100% Offline</span>
       <span class="badge">Zero Network Calls (CSP: default-src 'none')</span>
+      <span class="badge">Structural Allowlist Default</span>
       <span class="badge">Single-File MIT</span>
     </div>
     <h1>n8n Workflow Sanitizer &amp; Rule-of-Two Pre-Check</h1>
     <p class="sub">
-      Strip secrets, <code>pinData</code>, credential IDs, tokens, private URLs, and emails locally in your browser before sharing an n8n export, and run a free preliminary check for known approval-gate &amp; Rule-of-Two hazards.
+      Convert an exported n8n workflow JSON into a <strong>structural skeleton (allowlist mode, active by default)</strong> locally in your browser—removing secrets, PII, business copy, prompts, code, notes, IDs, and node names while preserving graph topology, gate parameters, downstream conditions, and distinct-approver structure—and run a free preliminary Rule-of-Two &amp; approval-gate pre-check.
     </p>
 
     <div class="card">
@@ -147,11 +149,11 @@
         <button id="clearBtn" class="secondary">Clear</button>
       </div>
       <div class="opts">
+        <label class="primary-opt"><input type="checkbox" id="optSkeleton" checked /> Structural allowlist skeleton (DEFAULT — removes all secrets, PII, business text, prompts, code &amp; node names)</label>
         <label><input type="checkbox" id="optPinData" checked /> Strip <code>pinData</code> &amp; execution data</label>
         <label><input type="checkbox" id="optCreds" checked /> Redact credential IDs &amp; names</label>
         <label><input type="checkbox" id="optSecrets" checked /> Redact API keys, Bearer/JWT &amp; hardcoded secrets</label>
-        <label><input type="checkbox" id="optUrls" checked /> Redact private/webhook URLs, IPs, emails &amp; chat IDs</label>
-        <label><input type="checkbox" id="optSkeleton" /> Skeleton-only mode (keep only node types, connections &amp; gate params)</label>
+        <label><input type="checkbox" id="optUrls" checked /> Redact URLs, IPs, emails &amp; chat IDs</label>
       </div>
       <textarea id="inputJson" placeholder="Paste your exported n8n workflow JSON here, or choose a .json file above..."></textarea>
       <div id="errBox" class="err"></div>
@@ -170,13 +172,13 @@
           <div class="notice">Load a workflow and click <b>Sanitize &amp; Run Pre-Check</b> to see findings.</div>
         </div>
         <div class="notice">
-          <strong>Honest scope:</strong> This browser pre-check only flags static patterns proven by <code>n8n-approval-gate-bench</code> (chained <code>sendAndWait</code> timeout carryover, <code>continueOnFail</code> on gates, untrusted triggers reaching external sinks). It <strong>never certifies a workflow as safe</strong> and does not replace dynamic offline execution.
+          <strong>Honest scope:</strong> This browser pre-check <strong>flags known wiring patterns only — never certifies a workflow as safe</strong>. It checks missing approval gates on untrusted-trigger -&gt; AI/agent -&gt; external-action paths, gate bypasses, chained <code>sendAndWait</code> gates without intermediate <code>data.approved</code> reset, <code>continueOnFail</code> on gates, and weak/missing downstream checks. It does not replace dynamic offline execution.
         </div>
       </div>
 
       <div class="card">
-        <h2>3. Sanitized Output (Safe to Review Before Sharing)</h2>
-        <textarea id="outputJson" readonly placeholder="Sanitized JSON will appear here..."></textarea>
+        <h2>3. Sanitized Output (Review Before Sharing)</h2>
+        <textarea id="outputJson" readonly placeholder="Sanitized structural skeleton JSON will appear here..."></textarea>
         <div class="row">
           <button id="downloadBtn" disabled>Download Sanitized .json</button>
           <button id="copyBtn" class="secondary" disabled>Copy to Clipboard</button>
@@ -189,9 +191,9 @@
       <h2>4. Next Steps &amp; Open-Source Bench</h2>
       <p class="sub" style="margin:0;">
         Open this file locally (<code>file://</code>) anytime—its strict <code>Content-Security-Policy: default-src 'none'</code> blocks all network calls.
-        Run the 44-cell offline bench on real, unmodified n8n via the MIT repository:
-        <a href="https://github.com/rule-of-two-audit/n8n-approval-gate-bench" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">github.com/rule-of-two-audit/n8n-approval-gate-bench</a>.
-        Need an AI-assisted, independently cross-checked, reproducible Rule-of-Two &amp; approval-gate audit on your sanitized export (zero live access, 48h report + minimal JSON patch, 100% refund if nothing reproducible is found)?
+        Grab the free MIT fail-closed approval-gate template (<code>templates/fail-closed-approval-gate.json</code>) or run the 44-cell offline bench on real, unmodified n8n via
+        <a href="https://github.com/ruleoftwoaudit/n8n-approval-gate-bench" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">github.com/ruleoftwoaudit/n8n-approval-gate-bench</a>.
+        Need a fail-closed gate installed &amp; bench-tested (or an existing gate audited &amp; patched) with zero live access?
         <a href="https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">€99 Pilot on Gumroad</a>.
       </p>
     </div>
@@ -202,7 +204,7 @@
     "use strict";
 
     var SECRET_KEY_RE = /(api[_-]?key|secret|token|password|passwd|pwd|auth|bearer|private[_-]?key|client[_-]?secret|webhook[_-]?secret|access[_-]?key|signing[_-]?key|cookie|session)/i;
-    var CHAT_KEY_RE = /^(chatId|chat_id|channelId|channel_id|recipient|toEmail|fromEmail|phoneNumber|accountSid)$/i;
+    var RECIPIENT_KEY_RE = /^(chatId|chat_id|channelId|channel_id|recipient|toEmail|fromEmail|phoneNumber|accountSid|to|user)$/i;
 
     var SECRET_VAL_PATTERNS = [
       { re: /\bBearer\s+[A-Za-z0-9._~+/-]{12,}=*/gi, rep: "Bearer REDACTED_TOKEN" },
@@ -222,7 +224,57 @@
     var IPV4_RE = /\b(?:10\.|127\.|172\.(?:1[6-9]|2\d|3[01])\.|192\.168\.)\d{1,3}\.\d{1,3}\b/g;
 
     function isExpression(str) {
-      return typeof str === "string" && (str.indexOf("={{") === 0 || str.indexOf("{{") !== -1);
+      return typeof str === "string" && (str.indexOf("=") === 0 || str.indexOf("{{") !== -1);
+    }
+
+    function pad2(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
+
+    function getRecipientPlaceholder(val, counter) {
+      if (typeof val !== "string" || val === "") return val;
+      if (/^recipient_\d+$/.test(val)) return val;
+      if (!counter._recipients) {
+        counter._recipients = Object.create(null);
+        counter._recipientSeq = 0;
+      }
+      if (!counter._recipients[val]) {
+        counter._recipientSeq++;
+        counter._recipients[val] = "recipient_" + counter._recipientSeq;
+      }
+      counter.n++;
+      return counter._recipients[val];
+    }
+
+    function sanitizeExpression(val, nodeMap) {
+      if (typeof val !== "string") return val;
+      var fieldsMap = Object.create(null);
+      var fields = [];
+      var fRe = /\$json(?:\.[A-Za-z_]\w*)+/g;
+      var m;
+      while ((m = fRe.exec(val)) !== null) {
+        if (!fieldsMap[m[0]]) {
+          fieldsMap[m[0]] = true;
+          fields.push(m[0]);
+        }
+      }
+      fields.sort();
+
+      var refsMap = Object.create(null);
+      var refs = [];
+      var rRe = /\$\(\s*['"]([^'"]+)['"]\s*\)|\$node\[\s*['"]([^'"]+)['"]\s*\]/g;
+      while ((m = rRe.exec(val)) !== null) {
+        var orig = m[1] || m[2];
+        var mapped = nodeMap && nodeMap[orig] ? nodeMap[orig] : null;
+        if (mapped && !refsMap[mapped]) {
+          refsMap[mapped] = true;
+          refs.push("$('" + mapped + "')");
+        }
+      }
+      refs.sort();
+
+      var parts = fields.concat(refs);
+      return "={{ " + parts.join(" ; ") + " }}";
     }
 
     function redactString(val, keyName, opts, counter) {
@@ -233,9 +285,8 @@
         return "REDACTED_" + keyName.toUpperCase().replace(/[^A-Z0-9]/g, "_");
       }
 
-      if (opts.urls && keyName && CHAT_KEY_RE.test(keyName) && !isExpression(out) && out.length > 0) {
-        counter.n++;
-        return "REDACTED_" + keyName.toUpperCase();
+      if (opts.urls && keyName && RECIPIENT_KEY_RE.test(keyName) && !isExpression(out) && out.length > 0) {
+        return getRecipientPlaceholder(out, counter);
       }
 
       if (opts.secrets) {
@@ -268,9 +319,8 @@
     function deepSanitize(obj, keyName, opts, counter) {
       if (obj === null || obj === undefined) return obj;
       if (typeof obj === "string") return redactString(obj, keyName, opts, counter);
-      if (typeof obj === "number" && opts.urls && keyName && CHAT_KEY_RE.test(keyName)) {
-        counter.n++;
-        return "REDACTED_ID";
+      if (typeof obj === "number" && opts.urls && keyName && RECIPIENT_KEY_RE.test(keyName)) {
+        return getRecipientPlaceholder(String(obj), counter);
       }
       if (typeof obj !== "object") return obj;
       if (Array.isArray(obj)) {
@@ -305,41 +355,242 @@
       return res;
     }
 
+    function sanitizeApprovalOptions(ao) {
+      if (!ao || typeof ao !== "object") return undefined;
+      var out = {};
+      if (ao.values && typeof ao.values === "object") {
+        var v = {};
+        if (typeof ao.values.approvalType === "string") v.approvalType = ao.values.approvalType;
+        if (Object.keys(v).length > 0) out.values = v;
+      }
+      if (typeof ao.approvalType === "string") out.approvalType = ao.approvalType;
+      return Object.keys(out).length > 0 ? out : undefined;
+    }
+
+    function sanitizeLimitWaitTime(lwt) {
+      if (typeof lwt === "boolean") return lwt;
+      if (!lwt || typeof lwt !== "object") return undefined;
+      var out = {};
+      if (lwt.values && typeof lwt.values === "object") {
+        var v = {};
+        if (typeof lwt.values.limitType === "string") v.limitType = lwt.values.limitType;
+        if (typeof lwt.values.resumeAmount === "number") v.resumeAmount = lwt.values.resumeAmount;
+        if (typeof lwt.values.resumeUnit === "string") v.resumeUnit = lwt.values.resumeUnit;
+        if (Object.keys(v).length > 0) out.values = v;
+      }
+      return Object.keys(out).length > 0 ? out : undefined;
+    }
+
+    function sanitizeConditionsBlock(c, nodeMap) {
+      if (!c || typeof c !== "object") return undefined;
+      var out = {};
+      if (typeof c.combinator === "string") out.combinator = c.combinator;
+      if (c.options && typeof c.options === "object" && typeof c.options.typeValidation === "string") {
+        out.options = { typeValidation: c.options.typeValidation };
+      }
+      if (Array.isArray(c.conditions)) {
+        out.conditions = c.conditions.map(function (x) {
+          var item = {};
+          if (x && x.leftValue !== undefined) {
+            item.leftValue = isExpression(String(x.leftValue))
+              ? sanitizeExpression(String(x.leftValue), nodeMap)
+              : (typeof x.leftValue === "boolean" || typeof x.leftValue === "number" ? x.leftValue : "REDACTED_LITERAL");
+          }
+          if (x && x.rightValue !== undefined && x.rightValue !== "") {
+            if (typeof x.rightValue === "boolean" || typeof x.rightValue === "number") {
+              item.rightValue = x.rightValue;
+            } else if (isExpression(String(x.rightValue))) {
+              item.rightValue = sanitizeExpression(String(x.rightValue), nodeMap);
+            } else {
+              item.rightValue = "REDACTED_LITERAL";
+            }
+          }
+          if (x && x.operator && typeof x.operator === "object") {
+            var op = {};
+            if (typeof x.operator.type === "string") op.type = x.operator.type;
+            if (typeof x.operator.operation === "string") op.operation = x.operator.operation;
+            if (typeof x.operator.singleValue === "boolean") op.singleValue = x.operator.singleValue;
+            item.operator = op;
+          }
+          return item;
+        });
+      }
+      return out;
+    }
+
     function toSkeleton(wf, counter) {
-      var keepNode = function (n) {
-        var p = n.parameters || {};
-        var keptParams = {};
-        var allowKeys = [
-          "operation", "resource", "responseType", "approvalOptions", "options",
-          "conditions", "combineOperation", "mode", "method", "resume",
-          "limitWaitTime", "resumeAmount", "resumeUnit", "assignments"
-        ];
-        for (var i = 0; i < allowKeys.length; i++) {
-          var ak = allowKeys[i];
-          if (p[ak] !== undefined) keptParams[ak] = p[ak];
+      if (!wf || typeof wf !== "object") return wf;
+      var nodes = Array.isArray(wf.nodes) ? wf.nodes : [];
+      var nodeMap = Object.create(null);
+      var i;
+      for (i = 0; i < nodes.length; i++) {
+        if (nodes[i] && typeof nodes[i].name === "string") {
+          nodeMap[nodes[i].name] = "node_" + pad2(i);
         }
-        counter.n++;
-        return {
-          id: n.id || undefined,
-          name: n.name,
+      }
+
+      // Per-workflow recipient map (reuses counter._recipients if deepSanitize already populated it)
+      var localCounter = counter || { n: 0 };
+      if (!localCounter._recipients) {
+        localCounter._recipients = Object.create(null);
+        localCounter._recipientSeq = 0;
+      }
+
+      function mapRecipient(val) {
+        if (typeof val === "number") return getRecipientPlaceholder(String(val), localCounter);
+        if (typeof val !== "string" || val === "") return val;
+        if (isExpression(val)) return sanitizeExpression(val, nodeMap);
+        return getRecipientPlaceholder(val, localCounter);
+      }
+
+      var outNodes = [];
+      for (i = 0; i < nodes.length; i++) {
+        var n = nodes[i] || {};
+        var p = n.parameters && typeof n.parameters === "object" ? n.parameters : {};
+        var q = {};
+        var tLower = String(n.type || "").toLowerCase();
+
+        // 1. Approval gate structural parameters
+        if (p.operation === "sendAndWait" || (tLower.indexOf("wait") !== -1 && (p.resume === "webhook" || p.resume === "form")) || /gotohuman|human.?in.?the.?loop|approval/i.test(tLower)) {
+          if (typeof p.operation === "string") q.operation = p.operation;
+          if (typeof p.resource === "string") q.resource = p.resource;
+          if (typeof p.responseType === "string") q.responseType = p.responseType;
+          if (typeof p.resume === "string") q.resume = p.resume;
+          var cleanAo = sanitizeApprovalOptions(p.approvalOptions);
+          if (cleanAo) q.approvalOptions = cleanAo;
+          if (p.options && typeof p.options === "object") {
+            var cleanOpts = {};
+            var cleanLwt = sanitizeLimitWaitTime(p.options.limitWaitTime);
+            if (cleanLwt !== undefined) cleanOpts.limitWaitTime = cleanLwt;
+            if (Object.keys(cleanOpts).length > 0) q.options = cleanOpts;
+          }
+        } else if (typeof p.operation === "string" && /^[A-Za-z0-9_-]+$/.test(p.operation)) {
+          q.operation = p.operation;
+        }
+
+        // 2. Recipient fields (stable per-recipient placeholder or sanitized expression)
+        var recFields = ["toEmail", "chatId", "channelId", "recipient", "user"];
+        for (var r = 0; r < recFields.length; r++) {
+          var rk = recFields[r];
+          if (p[rk] !== undefined && p[rk] !== "") {
+            q[rk] = mapRecipient(p[rk]);
+          }
+        }
+
+        // 3. Conditional nodes (IF / Switch / Filter)
+        if (n.type === "n8n-nodes-base.if" || n.type === "n8n-nodes-base.filter") {
+          var cleanConds = sanitizeConditionsBlock(p.conditions, nodeMap);
+          if (cleanConds) q.conditions = cleanConds;
+        } else if (n.type === "n8n-nodes-base.switch" && p.rules && Array.isArray(p.rules.values)) {
+          q.rules = {
+            values: p.rules.values.map(function (rv) {
+              return { conditions: sanitizeConditionsBlock(rv && rv.conditions, nodeMap) };
+            })
+          };
+        }
+
+        // 4. HTTP Request structural flags (never URL, body, or header values)
+        if (n.type === "n8n-nodes-base.httpRequest") {
+          if (typeof p.method === "string") q.method = p.method;
+          if (p.sendHeaders !== undefined) q.sendHeaders = Boolean(p.sendHeaders);
+          if (p.sendBody !== undefined) q.sendBody = Boolean(p.sendBody);
+        }
+
+        // 5. Webhook method only (never path!)
+        if (n.type === "n8n-nodes-base.webhook" && typeof p.httpMethod === "string") {
+          q.httpMethod = p.httpMethod;
+        }
+
+        // 6. Set node: keep ONLY approval/gate state reset metadata (drop all business values)
+        if (n.type === "n8n-nodes-base.set" && p.assignments && Array.isArray(p.assignments.assignments)) {
+          var gateAssigns = [];
+          for (var a = 0; a < p.assignments.assignments.length; a++) {
+            var asg = p.assignments.assignments[a];
+            if (asg && typeof asg.name === "string" && /(^|\.)(approved|gate[_-]?id)$/i.test(asg.name)) {
+              var aVal = asg.value;
+              var safeVal;
+              if (typeof aVal === "boolean" || aVal === null || aVal === "") {
+                safeVal = aVal;
+              } else if (isExpression(String(aVal))) {
+                safeVal = sanitizeExpression(String(aVal), nodeMap);
+              } else {
+                safeVal = "REDACTED_VALUE";
+              }
+              gateAssigns.push({
+                name: asg.name,
+                type: typeof asg.type === "string" ? asg.type : "string",
+                value: safeVal
+              });
+            }
+          }
+          if (gateAssigns.length > 0) {
+            q.assignments = { assignments: gateAssigns };
+          }
+        }
+
+        var outNode = {
+          name: nodeMap[n.name] || ("node_" + pad2(i)),
           type: n.type,
           typeVersion: n.typeVersion,
-          continueOnFail: n.continueOnFail || undefined,
-          onError: n.onError || undefined,
-          parameters: keptParams
+          parameters: q
         };
+        if (n.onError !== undefined) outNode.onError = n.onError;
+        if (n.continueOnFail !== undefined) outNode.continueOnFail = n.continueOnFail;
+        if (n.disabled === true) outNode.disabled = true;
+
+        localCounter.n++;
+        outNodes.push(outNode);
+      }
+
+      // Rewrite ALL connection types (main, ai_tool, ai_languageModel, ai_memory, etc.)
+      var outConns = {};
+      var srcConns = wf.connections && typeof wf.connections === "object" ? wf.connections : {};
+      var srcKeys = Object.keys(srcConns);
+      for (i = 0; i < srcKeys.length; i++) {
+        var fromName = srcKeys[i];
+        var mappedFrom = nodeMap[fromName];
+        if (!mappedFrom) continue;
+        var outTypesObj = srcConns[fromName];
+        if (!outTypesObj || typeof outTypesObj !== "object") continue;
+        var mappedOutTypes = {};
+        var typeKeys = Object.keys(outTypesObj);
+        for (var tk = 0; tk < typeKeys.length; tk++) {
+          var oType = typeKeys[tk];
+          var branches = outTypesObj[oType];
+          if (!Array.isArray(branches)) continue;
+          mappedOutTypes[oType] = branches.map(function (branch) {
+            if (!Array.isArray(branch)) return [];
+            var outBranch = [];
+            for (var b = 0; b < branch.length; b++) {
+              var edge = branch[b];
+              if (edge && edge.node && nodeMap[edge.node]) {
+                outBranch.push({
+                  node: nodeMap[edge.node],
+                  type: edge.type || oType,
+                  index: typeof edge.index === "number" ? edge.index : 0
+                });
+              }
+            }
+            return outBranch;
+          });
+        }
+        outConns[mappedFrom] = mappedOutTypes;
+      }
+
+      var result = {
+        nodes: outNodes,
+        connections: outConns
       };
-      return {
-        name: wf.name ? "SANITIZED_WORKFLOW" : undefined,
-        nodes: Array.isArray(wf.nodes) ? wf.nodes.map(keepNode) : [],
-        connections: wf.connections || {},
-        settings: wf.settings ? { executionOrder: wf.settings.executionOrder } : undefined
-      };
+      if (wf.settings && typeof wf.settings.executionOrder === "string") {
+        result.settings = { executionOrder: wf.settings.executionOrder };
+      }
+      return result;
     }
 
     function isApprovalGate(node) {
+      if (!node) return false;
       var p = node.parameters || {};
-      var t = (node.type || "").toLowerCase();
+      var t = String(node.type || "").toLowerCase();
       if (p.operation === "sendAndWait") return true;
       if (t.indexOf("wait") !== -1 && (p.resume === "webhook" || p.resume === "form")) return true;
       if (/gotohuman|human.?in.?the.?loop|approval/i.test(t)) return true;
@@ -347,24 +598,34 @@
     }
 
     function isUntrustedTrigger(node) {
-      var t = (node.type || "").toLowerCase();
-      return /webhook|telegramtrigger|emailreadimap|gmailtrigger|slacktrigger|formtrigger|chattrigger|mcpservertrigger|discordtrigger/.test(t);
+      if (!node) return false;
+      var t = String(node.type || "").toLowerCase();
+      return /webhook|telegramtrigger|emailreadimap|gmailtrigger|outlooktrigger|slacktrigger|formtrigger|chattrigger|mcpservertrigger|discordtrigger|whatsapptrigger/.test(t);
+    }
+
+    function isAiAgentNode(node) {
+      if (!node) return false;
+      var t = String(node.type || "").toLowerCase();
+      if (/embeddings|textsplitter|memory|outputparser|documentdefault/.test(t)) return false;
+      return /langchain\.agent|langchain\.chainllm|langchain\.openai|langchain\.anthropic|langchain\.googlegemini|n8n-nodes-base\.openai|n8n-nodes-base\.anthropic|aitransform/.test(t);
     }
 
     function isExternalSink(node) {
-      var t = (node.type || "").toLowerCase();
+      if (!node) return false;
+      var t = String(node.type || "").toLowerCase();
       var p = node.parameters || {};
       if (isApprovalGate(node)) return false;
-      if (/httprequest|emailsend|gmail|slack|telegram|postgres|mysql|mongodb|airtable|hubspot|stripe|github|ssh|executecommand/.test(t)) {
-        if (/trigger/.test(t)) return false;
-        if (t.indexOf("httprequest") !== -1 && p.method && p.method.toUpperCase() === "GET") return false;
+      if (/trigger/.test(t)) return false;
+      if (/httprequest|emailsend|gmail|microsoftoutlook|slack|telegram|discord|twilio|whatsapp|postgres|mysql|mongodb|airtable|hubspot|salesforce|stripe|github|gitlab|jira|linear|notion|googlesheets|googledrive|ssh|executecommand|s3/.test(t)) {
+        if (t.indexOf("httprequest") !== -1 && p.method && String(p.method).toUpperCase() === "GET") return false;
+        if (p.operation && /^(get|getall|list|search|read|select|lookup|find)$/i.test(String(p.operation))) return false;
         return true;
       }
       return false;
     }
 
     function buildAdj(connections) {
-      var adj = {};
+      var adj = Object.create(null);
       if (!connections || typeof connections !== "object") return adj;
       var sources = Object.keys(connections);
       for (var i = 0; i < sources.length; i++) {
@@ -373,7 +634,8 @@
         if (!outputs || typeof outputs !== "object") continue;
         var outTypes = Object.keys(outputs);
         for (var j = 0; j < outTypes.length; j++) {
-          var branches = outputs[outTypes[j]];
+          var oType = outTypes[j];
+          var branches = outputs[oType];
           if (!Array.isArray(branches)) continue;
           for (var b = 0; b < branches.length; b++) {
             var targets = branches[b];
@@ -381,8 +643,14 @@
             for (var k = 0; k < targets.length; k++) {
               var tgt = targets[k] && targets[k].node;
               if (!tgt) continue;
-              if (!adj[src]) adj[src] = [];
-              if (adj[src].indexOf(tgt) === -1) adj[src].push(tgt);
+              if (oType === "ai_tool") {
+                // In n8n, tools connect Tool --(ai_tool)--> Agent; Agent invokes Tool
+                if (!adj[tgt]) adj[tgt] = [];
+                if (adj[tgt].indexOf(src) === -1) adj[tgt].push(src);
+              } else if (oType === "main") {
+                if (!adj[src]) adj[src] = [];
+                if (adj[src].indexOf(tgt) === -1) adj[src].push(tgt);
+              }
             }
           }
         }
@@ -390,14 +658,16 @@
       return adj;
     }
 
-    function reachable(start, adj) {
-      var seen = {};
+    function reachable(start, adj, blockedSet) {
+      var seen = Object.create(null);
+      if (blockedSet && blockedSet[start]) return seen;
       var q = [start];
       while (q.length) {
         var cur = q.shift();
         var nexts = adj[cur] || [];
         for (var i = 0; i < nexts.length; i++) {
           var nx = nexts[i];
+          if (blockedSet && blockedSet[nx]) continue;
           if (!seen[nx]) {
             seen[nx] = true;
             q.push(nx);
@@ -407,29 +677,91 @@
       return seen;
     }
 
+    function nodeResetsApproved(node) {
+      if (!node) return false;
+      var p = node.parameters || {};
+      if (node.type === "n8n-nodes-base.set" && p.assignments && Array.isArray(p.assignments.assignments)) {
+        for (var i = 0; i < p.assignments.assignments.length; i++) {
+          var a = p.assignments.assignments[i];
+          if (a && typeof a.name === "string" && /(^|\.)approved$/i.test(a.name) && (a.value === false || a.value === null || a.value === "")) {
+            return true;
+          }
+        }
+      }
+      if ((node.type === "n8n-nodes-base.code" || node.type === "n8n-nodes-base.function") && typeof (p.jsCode || p.functionCode) === "string") {
+        var code = p.jsCode || p.functionCode;
+        if (/delete\s+[^\n]*approved|approved\s*=\s*(false|null|undefined)/i.test(code)) return true;
+      }
+      return false;
+    }
+
+    function hasStrictApprovalCheck(ifNode) {
+      if (!ifNode || !ifNode.parameters || !ifNode.parameters.conditions) return { hasApprovedRef: false, strictTrue: false, existsOnly: false };
+      var conds = ifNode.parameters.conditions.conditions;
+      if (!Array.isArray(conds)) return { hasApprovedRef: false, strictTrue: false, existsOnly: false };
+      var hasApprovedRef = false;
+      var strictTrue = false;
+      var hasExists = false;
+      for (var i = 0; i < conds.length; i++) {
+        var c = conds[i] || {};
+        var lv = String(c.leftValue || "");
+        var op = c.operator || {};
+        if (/approved/i.test(lv)) {
+          hasApprovedRef = true;
+          if ((op.type === "boolean" && op.operation === "true") ||
+              (op.operation === "equals" && (c.rightValue === true || String(c.rightValue).toLowerCase() === "true"))) {
+            strictTrue = true;
+          }
+          if (op.operation === "exists") {
+            hasExists = true;
+          }
+        }
+      }
+      return { hasApprovedRef: hasApprovedRef, strictTrue: strictTrue, existsOnly: hasApprovedRef && hasExists && !strictTrue };
+    }
+
+    function findResetBetween(startName, targetName, adj, byName) {
+      // Check if all paths from startName to targetName pass through a reset node
+      var resetNodes = Object.create(null);
+      var names = Object.keys(byName);
+      for (var i = 0; i < names.length; i++) {
+        if (nodeResetsApproved(byName[names[i]])) resetNodes[names[i]] = true;
+      }
+      var reachWithoutReset = reachable(startName, adj, resetNodes);
+      return !reachWithoutReset[targetName];
+    }
+
     function analyzeWorkflow(wf) {
-      var nodes = Array.isArray(wf.nodes) ? wf.nodes : [];
-      var byName = {};
+      var nodes = Array.isArray(wf && wf.nodes) ? wf.nodes : [];
+      var byName = Object.create(null);
       var gates = [];
+      var gateSet = Object.create(null);
       var triggers = [];
+      var aiNodes = [];
       var sinks = [];
       var findings = [];
 
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
-        if (n && n.name) byName[n.name] = n;
-        if (isApprovalGate(n)) gates.push(n);
+        if (!n || n.disabled === true) continue;
+        if (n.name) byName[n.name] = n;
+        if (isApprovalGate(n)) {
+          gates.push(n);
+          if (n.name) gateSet[n.name] = true;
+        }
         if (isUntrustedTrigger(n)) triggers.push(n);
+        if (isAiAgentNode(n)) aiNodes.push(n);
         if (isExternalSink(n)) sinks.push(n);
       }
 
-      var adj = buildAdj(wf.connections);
+      var adj = buildAdj(wf && wf.connections);
 
-      // 1. Check continueOnFail / onError on approval gates
+      // 1. Check approval gate configuration & immediate downstream checks
       for (var g = 0; g < gates.length; g++) {
         var gate = gates[g];
         var p = gate.parameters || {};
         var opts = p.options || {};
+
         if (gate.continueOnFail === true || gate.onError === "continueRegularOutput") {
           findings.push({
             level: "high",
@@ -437,51 +769,145 @@
             detail: "If sending the approval request fails, n8n emits the incoming item downstream. Proven in bench scenario S5: weak downstream checks or prior data.approved can pass without approval."
           });
         }
-        if (opts.limitWaitTime === true || (opts.limitWaitTime && opts.limitWaitTime.values)) {
-          findings.push({
-            level: "warn",
-            title: "Approval gate uses timeout (limitWaitTime): " + gate.name,
-            detail: "On timeout with no reply, n8n outputs the item that ENTERED the gate (bench scenario S3/S8). Verify downstream checks require strict data.approved === true AND that no upstream node already set data.approved."
-          });
+
+        // Dynamic approver target check (Rule-of-Two Q1: Who answers?)
+        var targetFields = ["toEmail", "chatId", "channelId", "recipient", "user"];
+        for (var tf = 0; tf < targetFields.length; tf++) {
+          var fk = targetFields[tf];
+          if (typeof p[fk] === "string" && /\$json|\$node|\$\(/i.test(p[fk])) {
+            findings.push({
+              level: "high",
+              title: "Dynamic approver target on gate: " + gate.name + " (" + fk + ")",
+              detail: fk + " references runtime input. Verify the approval request cannot be routed back to the untrusted trigger sender (Rule-of-Two Q1: Who answers?)."
+            });
+          }
         }
-        if (p.chatId && typeof p.chatId === "string" && /\$json|\$node/i.test(p.chatId)) {
-          findings.push({
-            level: "high",
-            title: "Dynamic approver target on gate: " + gate.name,
-            detail: "chatId references runtime input (" + p.chatId + "). Verify the approval request cannot be routed back to the untrusted trigger sender (Rule-of-Two Q1: Who answers?)."
-          });
+
+        // Inspect immediate downstream nodes of sendAndWait gate
+        if (p.operation === "sendAndWait") {
+          var nexts = adj[gate.name] || [];
+          var directSink = [];
+          var foundIfCheck = false;
+          var foundStrict = false;
+          var foundWeakExistsOnly = false;
+
+          for (var nx = 0; nx < nexts.length; nx++) {
+            var nextNode = byName[nexts[nx]];
+            if (!nextNode) continue;
+            if (isExternalSink(nextNode)) {
+              directSink.push(nextNode.name);
+            }
+            if (nextNode.type === "n8n-nodes-base.if" || nextNode.type === "n8n-nodes-base.filter") {
+              foundIfCheck = true;
+              var chk = hasStrictApprovalCheck(nextNode);
+              if (chk.strictTrue) foundStrict = true;
+              if (chk.existsOnly) foundWeakExistsOnly = true;
+            }
+          }
+
+          if (directSink.length > 0) {
+            findings.push({
+              level: "high",
+              title: "Approval gate wired directly to external action without IF check: " + gate.name,
+              detail: "Gate connects directly to " + directSink.join(", ") + ". On decline or timeout, n8n still emits an item downstream; an explicit IF check requiring data.approved === true is mandatory."
+            });
+          } else if (foundWeakExistsOnly) {
+            findings.push({
+              level: "high",
+              title: "Weak downstream check after approval gate: " + gate.name,
+              detail: "Downstream IF checks existence of data.approved without requiring strict boolean true. On decline (approved: false) or timeout carryover, this fails open."
+            });
+          } else if ((opts.limitWaitTime === true || (opts.limitWaitTime && opts.limitWaitTime.values)) && !foundIfCheck) {
+            findings.push({
+              level: "warn",
+              title: "Timeout gate without visible downstream IF check: " + gate.name,
+              detail: "Gate uses limitWaitTime but no immediate IF/Filter node verifies data.approved === true. On timeout with no reply, n8n emits the incoming item."
+            });
+          }
+          // Note: A single gate with limitWaitTime + strict downstream IF (data.approved === true)
+          // and no continueOnFail / bypass / chaining is NOT flagged (avoids false positives on healthy gates).
         }
       }
 
       // 2. Check chained approval gates (bench Part 2 / S8)
       for (var g1 = 0; g1 < gates.length; g1++) {
-        var reach = reachable(gates[g1].name, adj);
+        var reachG1 = reachable(gates[g1].name, adj);
         for (var g2 = 0; g2 < gates.length; g2++) {
           if (g1 === g2) continue;
-          if (reach[gates[g2].name]) {
-            findings.push({
-              level: "high",
-              title: "Chained approval gates detected: " + gates[g1].name + " -> " + gates[g2].name,
-              detail: "Proven in n8n-approval-gate-bench Part 2 (S8): if Gate 2 times out with no reply, Gate 1's data.approved: true can carry through into the downstream check unless explicitly stripped/reset or bound to a unique gate ID."
-            });
+          if (reachG1[gates[g2].name]) {
+            var hasReset = findResetBetween(gates[g1].name, gates[g2].name, adj, byName);
+            if (!hasReset) {
+              findings.push({
+                level: "high",
+                title: "Chained approval gates without intermediate data.approved reset: " + gates[g1].name + " -> " + gates[g2].name,
+                detail: "Proven in n8n-approval-gate-bench Part 2 (S8): if Gate 2 times out with no reply, Gate 1's data.approved: true carries through into the downstream check unless explicitly reset or bound to a unique gate ID."
+              });
+            }
           }
         }
       }
 
-      // 3. Rule-of-Two preliminary check: untrusted trigger -> external sink without any approval gate
-      if (triggers.length > 0 && sinks.length > 0 && gates.length === 0) {
-        findings.push({
-          level: "high",
-          title: "Potential Rule-of-Two path without approval gate",
-          detail: "Detected " + triggers.length + " untrusted trigger(s) (" + triggers.map(function (x) { return x.name; }).join(", ") + ") and " + sinks.length + " external/state-changing sink(s) (" + sinks.map(function (x) { return x.name; }).join(", ") + ") with 0 approval gates in this workflow."
-        });
+      // 3. Primary market check: Missing Approval Gate / Bypass on Untrusted Trigger -> (AI/Agent) -> External Action
+      if (triggers.length > 0 && sinks.length > 0) {
+        var ungatedAiSinks = [];
+        var ungatedDirectSinks = [];
+
+        for (var t = 0; t < triggers.length; t++) {
+          var trig = triggers[t];
+          // Reachable from trigger WITHOUT passing through any approval gate
+          var reachNoGate = reachable(trig.name, adj, gateSet);
+
+          // Check which AI nodes are reachable without passing a gate
+          var reachedAi = [];
+          for (var a = 0; a < aiNodes.length; a++) {
+            if (reachNoGate[aiNodes[a].name]) reachedAi.push(aiNodes[a]);
+          }
+
+          // Check which sinks are reachable from those AI nodes without passing a gate
+          var aiSinkSet = Object.create(null);
+          for (var ra = 0; ra < reachedAi.length; ra++) {
+            var reachFromAi = reachable(reachedAi[ra].name, adj, gateSet);
+            for (var s = 0; s < sinks.length; s++) {
+              if (reachFromAi[sinks[s].name]) {
+                aiSinkSet[sinks[s].name] = true;
+                if (ungatedAiSinks.indexOf(sinks[s].name) === -1) ungatedAiSinks.push(sinks[s].name);
+              }
+            }
+          }
+
+          // Check direct trigger -> sink paths without passing a gate
+          for (var s2 = 0; s2 < sinks.length; s2++) {
+            var sk = sinks[s2];
+            if (reachNoGate[sk.name] && !aiSinkSet[sk.name]) {
+              if (ungatedDirectSinks.indexOf(sk.name) === -1) ungatedDirectSinks.push(sk.name);
+            }
+          }
+        }
+
+        if (ungatedAiSinks.length > 0) {
+          findings.push({
+            level: "high",
+            title: gates.length === 0
+              ? "Missing Approval Gate: Untrusted trigger -> AI/Agent -> External action"
+              : "Approval Gate Bypass: AI/Agent reaches external action without passing a gate",
+            detail: "Untrusted trigger(s) (" + triggers.map(function (x) { return x.name; }).join(", ") + ") reach AI/Agent node(s) (" + aiNodes.map(function (x) { return x.name; }).join(", ") + ") and external action sink(s) (" + ungatedAiSinks.join(", ") + ") with no fail-closed approval gate on the path."
+          });
+        } else if (ungatedDirectSinks.length > 0) {
+          findings.push({
+            level: "high",
+            title: gates.length === 0
+              ? "Missing Approval Gate: Untrusted trigger -> External action"
+              : "Approval Gate Bypass: Untrusted trigger reaches external action without passing a gate",
+            detail: "Untrusted trigger(s) (" + triggers.map(function (x) { return x.name; }).join(", ") + ") can reach external/state-changing sink(s) (" + ungatedDirectSinks.join(", ") + ") without traversing an approval gate."
+          });
+        }
       }
 
       if (findings.length === 0) {
         findings.push({
           level: "info",
-          title: "No known static patterns matched in this preliminary check",
-          detail: "This does NOT mean the workflow is safe. Complex expressions, sub-workflows, AI tool calls, and downstream IF-node semantics require a full static + dynamic audit."
+          title: "No known static wiring hazards matched in this preliminary check",
+          detail: "Honest limit: this pre-check flags known wiring patterns only — never certifies a workflow as safe. Complex expressions, sub-workflows, and runtime semantics require offline dynamic testing."
         });
       }
 
@@ -546,11 +972,14 @@
         totalGates += rep.gatesCount;
         allFindings = allFindings.concat(rep.findings);
       }
-      var sanitized = deepSanitize(parsed, "", opts, counter);
+
+      var sanitized;
       if (opts.skeleton) {
-        sanitized = Array.isArray(sanitized)
-          ? sanitized.map(function (w) { return toSkeleton(w, counter); })
-          : toSkeleton(sanitized, counter);
+        sanitized = Array.isArray(parsed)
+          ? parsed.map(function (w) { return toSkeleton(w, counter); })
+          : toSkeleton(parsed, counter);
+      } else {
+        sanitized = deepSanitize(parsed, "", opts, counter);
       }
 
       outputJson.value = JSON.stringify(sanitized, null, 2);
@@ -559,7 +988,8 @@
 
       document.getElementById("stNodes").textContent = String(totalNodes);
       document.getElementById("stGates").textContent = String(totalGates);
-      document.getElementById("stFindings").textContent = String(allFindings.filter(function (f) { return f.level !== "info"; }).length);
+      var nonInfo = allFindings.filter(function (f) { return f.level !== "info"; }).length;
+      document.getElementById("stFindings").textContent = String(nonInfo);
       document.getElementById("stRedactions").textContent = String(counter.n);
 
       findingsBox.innerHTML = "";
@@ -615,6 +1045,6 @@
       }
     });
   })();
-  </script>
+  <\/script>
 </body>
 </html>

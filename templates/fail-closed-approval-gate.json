@@ -1,0 +1,261 @@
+{
+  "name": "Fail-Closed Approval Gate Template (MIT)",
+  "nodes": [
+    {
+      "id": "t01",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "replace-with-your-webhook-path",
+        "options": {}
+      }
+    },
+    {
+      "id": "t02",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.request }}",
+        "options": {
+          "systemMessage": "Draft the proposed action payload. Do not execute external side effects directly."
+        }
+      }
+    },
+    {
+      "id": "t03",
+      "name": "Reset Approval State & Bind Gate ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "reset_approved",
+              "name": "data.approved",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "bind_gate_id",
+              "name": "gate_id",
+              "value": "={{ 'gate_' + $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "proposed_action",
+              "name": "proposed_action",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "t04",
+      "name": "Approval Gate (sendAndWait)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "operation": "sendAndWait",
+        "fromEmail": "n8n-alerts@example.invalid",
+        "toEmail": "approver@example.invalid",
+        "subject": "={{ 'Approval required [' + $json.gate_id + ']' }}",
+        "message": "={{ 'Gate ID: ' + $json.gate_id + '\\nProposed action: ' + $json.proposed_action }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 15,
+              "resumeUnit": "minutes"
+            }
+          }
+        }
+      },
+      "onError": "stopWorkflow"
+    },
+    {
+      "id": "t05",
+      "name": "Verify Approval & Gate ID",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "chk_approved_true",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "chk_gate_id_bound",
+              "leftValue": "={{ $('Reset Approval State & Bind Gate ID').item.json.gate_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "t06",
+      "name": "Execute Protected Action",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        -100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://example.invalid/protected-action",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ gate_id: $('Reset Approval State & Bind Gate ID').item.json.gate_id, action: $('Reset Approval State & Bind Gate ID').item.json.proposed_action }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "t07",
+      "name": "Log Rejection or Timeout (Fail-Closed)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        120
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "status_blocked",
+              "name": "status",
+              "value": "blocked_fail_closed",
+              "type": "string"
+            },
+            {
+              "id": "blocked_gate_id",
+              "name": "gate_id",
+              "value": "={{ $('Reset Approval State & Bind Gate ID').item.json.gate_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Reset Approval State & Bind Gate ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset Approval State & Bind Gate ID": {
+      "main": [
+        [
+          {
+            "node": "Approval Gate (sendAndWait)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval Gate (sendAndWait)": {
+      "main": [
+        [
+          {
+            "node": "Verify Approval & Gate ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Approval & Gate ID": {
+      "main": [
+        [
+          {
+            "node": "Execute Protected Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Rejection or Timeout (Fail-Closed)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
