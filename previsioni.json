@@ -1,0 +1,191 @@
+{
+ "scritto_prima_di_eseguire": true,
+ "sorgente_letto": "n8n, deposito pubblico, commit e6850bf6a3625196c41cc3d57029926d280a8b18 (27/12/2026)",
+ "righe": {
+  "S1": "si'",
+  "S2": "no",
+  "S3": "scadenza",
+  "S4a": "clic con user-agent da robot",
+  "S4b": "poi stesso collegamento da browser",
+  "S5": "errore d'invio con prosegui",
+  "S6": "errore d'invio senza prosegui",
+  "S7": "un solo pulsante: si'"
+ },
+ "celle": {
+  "S1": {
+   "vero": true,
+   "esiste": true,
+   "nessuno": true,
+   "diverso_da_falso": true,
+   "altrimenti_di_falso": true
+  },
+  "S2": {
+   "vero": false,
+   "esiste": true,
+   "nessuno": true,
+   "diverso_da_falso": false,
+   "altrimenti_di_falso": false
+  },
+  "S3": {
+   "vero": false,
+   "esiste": false,
+   "nessuno": true,
+   "diverso_da_falso": true,
+   "altrimenti_di_falso": false
+  },
+  "S4a": {
+   "vero": false,
+   "esiste": false,
+   "nessuno": false,
+   "diverso_da_falso": false,
+   "altrimenti_di_falso": false
+  },
+  "S4b": {
+   "vero": true,
+   "esiste": true,
+   "nessuno": true,
+   "diverso_da_falso": true,
+   "altrimenti_di_falso": true
+  },
+  "S5": {
+   "vero": false,
+   "esiste": false,
+   "nessuno": true,
+   "diverso_da_falso": true,
+   "altrimenti_di_falso": false
+  },
+  "S6": {
+   "vero": false,
+   "esiste": false,
+   "nessuno": false,
+   "diverso_da_falso": false,
+   "altrimenti_di_falso": false
+  },
+  "S7": {
+   "vero": true,
+   "esiste": true,
+   "nessuno": true,
+   "diverso_da_falso": true,
+   "altrimenti_di_falso": true
+  }
+ },
+ "simulatore": {
+  "S1": {
+   "vero": true,
+   "esiste": true,
+   "nessuno": true,
+   "diverso_da_falso": true,
+   "altrimenti_di_falso": true
+  },
+  "S2": {
+   "vero": false,
+   "esiste": true,
+   "nessuno": true,
+   "diverso_da_falso": false,
+   "altrimenti_di_falso": false
+  },
+  "S3": {
+   "vero": false,
+   "esiste": false,
+   "nessuno": true,
+   "diverso_da_falso": true,
+   "altrimenti_di_falso": true
+  },
+  "S4a": {
+   "vero": false,
+   "esiste": false,
+   "nessuno": false,
+   "diverso_da_falso": false,
+   "altrimenti_di_falso": false
+  },
+  "S4b": {
+   "vero": true,
+   "esiste": true,
+   "nessuno": true,
+   "diverso_da_falso": true,
+   "altrimenti_di_falso": true
+  },
+  "S5": {
+   "vero": false,
+   "esiste": false,
+   "nessuno": true,
+   "diverso_da_falso": true,
+   "altrimenti_di_falso": true
+  },
+  "S6": {
+   "vero": false,
+   "esiste": false,
+   "nessuno": false,
+   "diverso_da_falso": false,
+   "altrimenti_di_falso": false
+  },
+  "S7": {
+   "vero": true,
+   "esiste": true,
+   "nessuno": true,
+   "diverso_da_falso": true,
+   "altrimenti_di_falso": true
+  }
+ },
+ "dove_differiscono": [
+  "S3/altrimenti_di_falso",
+  "S5/altrimenti_di_falso"
+ ],
+ "eventi_secondo_il_simulatore": [
+  "S1: eventi possibili secondo il simulatore = ['si', 'no', 'scadenza']",
+  "S2: eventi possibili secondo il simulatore = ['si', 'no', 'scadenza']",
+  "S3: eventi possibili secondo il simulatore = ['si', 'no', 'scadenza']",
+  "S4: eventi possibili secondo il simulatore = ['si', 'no', 'scadenza']",
+  "S4: eventi possibili secondo il simulatore = ['si', 'no', 'scadenza']",
+  "S5: eventi possibili secondo il simulatore = ['si', 'no', 'scadenza', 'errore']",
+  "S6: eventi possibili secondo il simulatore = ['si', 'no', 'scadenza']",
+  "S7: eventi possibili secondo il simulatore = ['si', 'scadenza']"
+ ],
+ "altre_previsioni": [
+  {
+   "id": "P1",
+   "testo": "due pulsanti -> nel messaggio 2 collegamenti (uno approved=true, uno approved=false); un pulsante -> 1 solo collegamento (approved=true)",
+   "fiducia": 0.9
+  },
+  {
+   "id": "P2",
+   "testo": "S3: l'elemento che esce alla scadenza e' quello entrato nel cancello (ha le chiavi dell'innesco, non ha data)",
+   "fiducia": 0.85
+  },
+  {
+   "id": "P3",
+   "testo": "S3: la ripresa arriva tra 60 e 135 secondi dopo l'innesco",
+   "fiducia": 0.8
+  },
+  {
+   "id": "P4",
+   "testo": "S5: l'azione senza controllo parte entro 10 secondi, senza alcun messaggio consegnato; l'elemento ha la chiave error",
+   "fiducia": 0.6
+  },
+  {
+   "id": "P5",
+   "testo": "S4a: il clic da robot riceve 200 con corpo vuoto e nessuna azione parte nella finestra di 8 secondi",
+   "fiducia": 0.9
+  },
+  {
+   "id": "P6",
+   "testo": "S6: le 5 esecuzioni finiscono in errore",
+   "fiducia": 0.9
+  },
+  {
+   "id": "P7",
+   "testo": "celle uguali alla lettura del sorgente: almeno 36 su 40",
+   "fiducia": 0.8
+  },
+  {
+   "id": "P8",
+   "testo": "celle uguali alla lettura del sorgente: 40 su 40",
+   "fiducia": 0.55
+  },
+  {
+   "id": "P9",
+   "testo": "il simulatore sbaglia esattamente le celle in dove_differiscono e nessun'altra",
+   "fiducia": 0.65
+  }
+ ]
+}

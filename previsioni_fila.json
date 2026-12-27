@@ -1,0 +1,40 @@
+{
+ "scritto_prima_di_eseguire": true,
+ "celle": {
+  "difetto_scade": "azione",
+  "difetto_si": "azione",
+  "corretto_scade": "rifiuto",
+  "corretto_si": "azione"
+ },
+ "simulatore": {
+  "difetto_scade": "rifiuto",
+  "difetto_si": "azione",
+  "corretto_scade": "rifiuto",
+  "corretto_si": "azione"
+ },
+ "dove_differiscono": [
+  "difetto_scade"
+ ],
+ "altre_previsioni": [
+  {
+   "id": "F1",
+   "testo": "difetto_scade: l'azione parte alla scadenza del secondo cancello, senza che nessuno gli abbia risposto",
+   "fiducia": 0.85
+  },
+  {
+   "id": "F2",
+   "testo": "difetto_scade: l'elemento che arriva al pozzo e' {data: {approved: true, ...}}, cioe' la risposta data al PRIMO cancello",
+   "fiducia": 0.8
+  },
+  {
+   "id": "F3",
+   "testo": "corretto_scade: con il nodo che toglie i campi prima del secondo cancello, alla scadenza parte il ramo del rifiuto",
+   "fiducia": 0.85
+  },
+  {
+   "id": "F4",
+   "testo": "le quattro celle escono come nella lettura, su entrambe le versioni di n8n",
+   "fiducia": 0.75
+  }
+ ]
+}

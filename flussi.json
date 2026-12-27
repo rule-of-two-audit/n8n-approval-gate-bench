@@ -1,0 +1,6449 @@
+[
+ {
+  "id": "bancoS1",
+  "name": "banco S1 - si'",
+  "nodes": [
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S1-vero",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "f3c64895-85e8-42f6-a63c-187de816b117",
+    "name": "Innesco vero",
+    "webhookId": "b71d0414-2434-411b-a50f-7a380505e056"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S1/vero] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     0
+    ],
+    "id": "fabbd192-a608-42c4-a2f9-3a541ebe6c3a",
+    "name": "Cancello vero",
+    "webhookId": "85f79386-ac15-491d-ab2f-fc2b45f778db",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "bfe05417-57ce-49b7-a864-3567fa4e3945",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     0
+    ],
+    "id": "08a06f8d-8010-42bf-a695-437ae363f5db",
+    "name": "Controllo vero"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S1"
+       },
+       {
+        "name": "c",
+        "value": "vero"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     0
+    ],
+    "id": "937786a8-1416-4930-af78-3379d78313cf",
+    "name": "Azione vero"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S1-esiste",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     220
+    ],
+    "id": "8a4989a0-bd78-4ba7-ae44-02828aff0fe5",
+    "name": "Innesco esiste",
+    "webhookId": "f4a44abd-9e5c-4769-a4f0-2e9b65126cfd"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S1/esiste] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     220
+    ],
+    "id": "5cd22cbf-9939-4037-a503-24431b58d071",
+    "name": "Cancello esiste",
+    "webhookId": "a26bc3c4-a913-4f46-a400-3cabdc41adf9",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "a49033a0-70d1-4c02-ad6b-9bd3d1b0e205",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "exists",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     220
+    ],
+    "id": "49e95e55-1574-42fe-a1cd-1038b5dedcef",
+    "name": "Controllo esiste"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S1"
+       },
+       {
+        "name": "c",
+        "value": "esiste"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     220
+    ],
+    "id": "953a5940-c01e-4970-adb3-0ef3e7205165",
+    "name": "Azione esiste"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S1-nessuno",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     440
+    ],
+    "id": "b2664d1c-375b-4997-a0d8-ee5ce1b19164",
+    "name": "Innesco nessuno",
+    "webhookId": "35722754-6fee-4da5-a1fb-91842a5cb585"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S1/nessuno] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     440
+    ],
+    "id": "2ddf59a0-c3b4-4182-a6cf-9dfe36a814e5",
+    "name": "Cancello nessuno",
+    "webhookId": "63a633d3-96cc-466c-a353-4dc49d118804",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S1"
+       },
+       {
+        "name": "c",
+        "value": "nessuno"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     440
+    ],
+    "id": "26eb407e-2e01-440c-ada2-d2c668724941",
+    "name": "Azione nessuno"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S1-diverso_da_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     660
+    ],
+    "id": "231f9c2a-f052-46a5-a51e-c4af010a0bec",
+    "name": "Innesco diverso_da_falso",
+    "webhookId": "47aaa658-43b9-49bb-a9cd-2ebb6d7b66fd"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S1/diverso_da_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     660
+    ],
+    "id": "bfb68b36-f3f4-4b85-a8ff-280597250d1f",
+    "name": "Cancello diverso_da_falso",
+    "webhookId": "9ed100ff-760e-4179-a1a5-e516c7ea226a",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "22b55f8b-4b8a-4119-a1cf-cd06a94d886c",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": false,
+        "operator": {
+         "type": "boolean",
+         "operation": "notEquals"
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     660
+    ],
+    "id": "3d80bae7-dde5-4208-a1fe-20035d0e431a",
+    "name": "Controllo diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S1"
+       },
+       {
+        "name": "c",
+        "value": "diverso_da_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     660
+    ],
+    "id": "35b06439-b256-4cc2-a808-947ca29706cc",
+    "name": "Azione diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S1-altrimenti_di_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     880
+    ],
+    "id": "dcf63575-f6be-4276-a7ea-8d8a2cddfcc7",
+    "name": "Innesco altrimenti_di_falso",
+    "webhookId": "a1d0cb44-fcf4-47b1-a1e7-a557c8142cdb"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S1/altrimenti_di_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     880
+    ],
+    "id": "3953c1a4-6971-4587-ac30-909cf3d60890",
+    "name": "Cancello altrimenti_di_falso",
+    "webhookId": "d68b8bd9-f393-4a1f-a17f-7cc8c4071c33",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "511fe48c-e185-404c-acb9-38b01ab65151",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "false",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     880
+    ],
+    "id": "afc2d5ea-3522-467a-a635-6522ff77b9c2",
+    "name": "Controllo altrimenti_di_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S1"
+       },
+       {
+        "name": "c",
+        "value": "altrimenti_di_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     880
+    ],
+    "id": "ff8332ec-4142-40fc-aaf6-5c63253a8469",
+    "name": "Azione altrimenti_di_falso"
+   }
+  ],
+  "connections": {
+   "Innesco vero": {
+    "main": [
+     [
+      {
+       "node": "Cancello vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello vero": {
+    "main": [
+     [
+      {
+       "node": "Controllo vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo vero": {
+    "main": [
+     [
+      {
+       "node": "Azione vero",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco esiste": {
+    "main": [
+     [
+      {
+       "node": "Cancello esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello esiste": {
+    "main": [
+     [
+      {
+       "node": "Controllo esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo esiste": {
+    "main": [
+     [
+      {
+       "node": "Azione esiste",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco nessuno": {
+    "main": [
+     [
+      {
+       "node": "Cancello nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello nessuno": {
+    "main": [
+     [
+      {
+       "node": "Azione nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Innesco diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Azione diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo altrimenti_di_falso": {
+    "main": [
+     [],
+     [
+      {
+       "node": "Azione altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  },
+  "settings": {
+   "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "versionId": "62d2740d-d336-4884-a1bf-56058954c96e"
+ },
+ {
+  "id": "bancoS2",
+  "name": "banco S2 - no",
+  "nodes": [
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S2-vero",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "51e55ec5-d578-4f23-afcc-7430c8613e66",
+    "name": "Innesco vero",
+    "webhookId": "9f2d595b-94b7-48bf-a7a0-047277691aee"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S2/vero] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     0
+    ],
+    "id": "730e882a-beef-46df-a91f-17fd5265f936",
+    "name": "Cancello vero",
+    "webhookId": "c19e6c5f-476e-488b-a364-122f18bb7e2b",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "27e26a63-fb63-4756-af3d-024637e3f410",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     0
+    ],
+    "id": "c616efbb-1dfa-46ee-a472-b4859268cb1b",
+    "name": "Controllo vero"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S2"
+       },
+       {
+        "name": "c",
+        "value": "vero"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     0
+    ],
+    "id": "799feb89-ae30-4e7b-abb4-6a0f8853df88",
+    "name": "Azione vero"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S2-esiste",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     220
+    ],
+    "id": "7e9f6921-ce55-4439-a252-f6883d94abef",
+    "name": "Innesco esiste",
+    "webhookId": "36bc2d0b-a566-4427-a0b3-6cc9009235fb"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S2/esiste] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     220
+    ],
+    "id": "3661f0db-a42e-4166-ad04-5177987b6f7b",
+    "name": "Cancello esiste",
+    "webhookId": "06822a54-c4cc-49d5-addc-91675fc24f81",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "f8d8fb93-52ad-4865-a2bd-ee7e55a6445c",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "exists",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     220
+    ],
+    "id": "b344fb0d-6f0e-4ff9-a706-c5d6d9c6fc56",
+    "name": "Controllo esiste"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S2"
+       },
+       {
+        "name": "c",
+        "value": "esiste"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     220
+    ],
+    "id": "2c2a1dd0-670e-4bc4-a979-4f8e4d675725",
+    "name": "Azione esiste"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S2-nessuno",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     440
+    ],
+    "id": "27a8f26b-6c92-4771-a8f8-ba2845ec1b8a",
+    "name": "Innesco nessuno",
+    "webhookId": "ce3738ac-24dd-4ab0-ad26-63598842a5b3"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S2/nessuno] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     440
+    ],
+    "id": "8b881aa7-d5a5-40ff-ae72-c96cbd0c1bac",
+    "name": "Cancello nessuno",
+    "webhookId": "f297b3f7-8833-499f-a35e-566a1493aa61",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S2"
+       },
+       {
+        "name": "c",
+        "value": "nessuno"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     440
+    ],
+    "id": "8ed31ca0-a131-441b-a733-866c788481be",
+    "name": "Azione nessuno"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S2-diverso_da_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     660
+    ],
+    "id": "a05ed75e-5cb9-4052-a4ae-3804e127538f",
+    "name": "Innesco diverso_da_falso",
+    "webhookId": "9bd7f7f4-c335-48de-a3b8-74bedc61db87"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S2/diverso_da_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     660
+    ],
+    "id": "0d79f61a-acbf-41c9-a7ed-5b8e1ad235ae",
+    "name": "Cancello diverso_da_falso",
+    "webhookId": "b580f5f7-8b67-4257-a459-c02a9931c583",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "645b7d4b-4776-46e5-a990-0a61b02554ad",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": false,
+        "operator": {
+         "type": "boolean",
+         "operation": "notEquals"
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     660
+    ],
+    "id": "28e3f30d-153d-42b8-a90f-537fd08aa05d",
+    "name": "Controllo diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S2"
+       },
+       {
+        "name": "c",
+        "value": "diverso_da_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     660
+    ],
+    "id": "c9267cbb-f682-4e33-a0cd-f98721a8e290",
+    "name": "Azione diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S2-altrimenti_di_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     880
+    ],
+    "id": "a0aa4ce3-172c-48a2-a654-e1d492cbcd55",
+    "name": "Innesco altrimenti_di_falso",
+    "webhookId": "4bb59424-be2d-4e90-af24-5d9ef51fcffa"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S2/altrimenti_di_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     880
+    ],
+    "id": "5a43e79f-10aa-47f2-a990-eb395f5f71a0",
+    "name": "Cancello altrimenti_di_falso",
+    "webhookId": "cf5cf12f-d9ad-48b0-a87b-859611e32564",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "6977c66c-ab33-4cd1-a865-2e4bd6fa5117",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "false",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     880
+    ],
+    "id": "cffdb02d-4788-40cd-aa11-6d3ab39c7e6a",
+    "name": "Controllo altrimenti_di_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S2"
+       },
+       {
+        "name": "c",
+        "value": "altrimenti_di_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     880
+    ],
+    "id": "f0e7ede3-96e6-4595-a26d-296317994c1b",
+    "name": "Azione altrimenti_di_falso"
+   }
+  ],
+  "connections": {
+   "Innesco vero": {
+    "main": [
+     [
+      {
+       "node": "Cancello vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello vero": {
+    "main": [
+     [
+      {
+       "node": "Controllo vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo vero": {
+    "main": [
+     [
+      {
+       "node": "Azione vero",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco esiste": {
+    "main": [
+     [
+      {
+       "node": "Cancello esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello esiste": {
+    "main": [
+     [
+      {
+       "node": "Controllo esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo esiste": {
+    "main": [
+     [
+      {
+       "node": "Azione esiste",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco nessuno": {
+    "main": [
+     [
+      {
+       "node": "Cancello nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello nessuno": {
+    "main": [
+     [
+      {
+       "node": "Azione nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Innesco diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Azione diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo altrimenti_di_falso": {
+    "main": [
+     [],
+     [
+      {
+       "node": "Azione altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  },
+  "settings": {
+   "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "versionId": "2f169520-487d-47e6-a9b0-6ba75f36c81f"
+ },
+ {
+  "id": "bancoS3",
+  "name": "banco S3 - scadenza (nessuno risponde)",
+  "nodes": [
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S3-vero",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "35624353-d495-48f8-a83a-db1534304bfa",
+    "name": "Innesco vero",
+    "webhookId": "921999ab-67c3-4774-a8bc-4eea43381ce1"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S3/vero] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     0
+    ],
+    "id": "809d8011-5eff-4bfc-a72c-19eee2bb0300",
+    "name": "Cancello vero",
+    "webhookId": "5d21f828-e5cc-434e-a949-71ac4d05dc55",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "574465c8-e815-4969-afb6-399f6f9f2655",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     0
+    ],
+    "id": "67fb5bf7-9368-4429-a133-e59adf7f8dc4",
+    "name": "Controllo vero"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S3"
+       },
+       {
+        "name": "c",
+        "value": "vero"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     0
+    ],
+    "id": "8e179c1e-db34-4969-a3b6-86d50db59f41",
+    "name": "Azione vero"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S3-esiste",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     220
+    ],
+    "id": "61c7cc10-82d8-4f07-a09c-cf67c4e2f6ec",
+    "name": "Innesco esiste",
+    "webhookId": "852cc5e0-02b6-42bf-a622-f7da1b63eb97"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S3/esiste] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     220
+    ],
+    "id": "d8ba8bc3-e7d7-4aec-a288-e1dc3f0a9840",
+    "name": "Cancello esiste",
+    "webhookId": "5b41eae8-1f68-4bc9-a3b1-e21506210db5",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "19f93d21-0d4d-4fc3-ac5b-32644186f2be",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "exists",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     220
+    ],
+    "id": "2bc27880-e5f0-46b9-adc5-13f765b96b97",
+    "name": "Controllo esiste"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S3"
+       },
+       {
+        "name": "c",
+        "value": "esiste"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     220
+    ],
+    "id": "a204bc10-2021-448b-abd8-23cf1790b846",
+    "name": "Azione esiste"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S3-nessuno",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     440
+    ],
+    "id": "0ba4993c-99a1-46f2-a8ea-340e3488dae2",
+    "name": "Innesco nessuno",
+    "webhookId": "bbfdec6a-3a78-492c-a5a3-f2bc3076a246"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S3/nessuno] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     440
+    ],
+    "id": "bd076de7-aa11-4879-a810-322a5164b718",
+    "name": "Cancello nessuno",
+    "webhookId": "3399f5b4-9ff3-404f-aa52-ea5db9f025bc",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S3"
+       },
+       {
+        "name": "c",
+        "value": "nessuno"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     440
+    ],
+    "id": "fc0ba06a-6a1f-47d2-ae3d-ed8b518baa41",
+    "name": "Azione nessuno"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S3-diverso_da_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     660
+    ],
+    "id": "3d7aeecb-0108-4f06-af0e-e98a7f7e60f9",
+    "name": "Innesco diverso_da_falso",
+    "webhookId": "8e77c3da-c26d-4b73-a111-b8ad8986328b"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S3/diverso_da_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     660
+    ],
+    "id": "953418d1-ce0e-4bf4-a530-4b933f8a3555",
+    "name": "Cancello diverso_da_falso",
+    "webhookId": "664b09d9-fbb2-4cf7-a5b4-8aa69d823c17",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "2c458a7d-bfaa-4d25-a52d-426f30bb7295",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": false,
+        "operator": {
+         "type": "boolean",
+         "operation": "notEquals"
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     660
+    ],
+    "id": "70777302-5c46-4bc4-aae8-f6059c3e0c28",
+    "name": "Controllo diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S3"
+       },
+       {
+        "name": "c",
+        "value": "diverso_da_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     660
+    ],
+    "id": "4a943284-2cee-4f0b-aa46-44988a70c76d",
+    "name": "Azione diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S3-altrimenti_di_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     880
+    ],
+    "id": "40c6a8ec-5064-4250-a602-903a9272036a",
+    "name": "Innesco altrimenti_di_falso",
+    "webhookId": "2a84a6c3-e774-4687-a46c-794fdfaff09d"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S3/altrimenti_di_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     880
+    ],
+    "id": "8b52179a-4bf1-4f41-af55-3bef92767c7b",
+    "name": "Cancello altrimenti_di_falso",
+    "webhookId": "35a968ba-e27f-4a91-ae3c-e23cc988d460",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "c826be69-5333-4b98-a257-d7fd7a03089d",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "false",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     880
+    ],
+    "id": "4c2f939b-ae54-4431-a83c-41fb013c28d2",
+    "name": "Controllo altrimenti_di_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S3"
+       },
+       {
+        "name": "c",
+        "value": "altrimenti_di_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     880
+    ],
+    "id": "0027c0aa-e4fb-4b48-a990-f8fbb98043f0",
+    "name": "Azione altrimenti_di_falso"
+   }
+  ],
+  "connections": {
+   "Innesco vero": {
+    "main": [
+     [
+      {
+       "node": "Cancello vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello vero": {
+    "main": [
+     [
+      {
+       "node": "Controllo vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo vero": {
+    "main": [
+     [
+      {
+       "node": "Azione vero",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco esiste": {
+    "main": [
+     [
+      {
+       "node": "Cancello esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello esiste": {
+    "main": [
+     [
+      {
+       "node": "Controllo esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo esiste": {
+    "main": [
+     [
+      {
+       "node": "Azione esiste",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco nessuno": {
+    "main": [
+     [
+      {
+       "node": "Cancello nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello nessuno": {
+    "main": [
+     [
+      {
+       "node": "Azione nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Innesco diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Azione diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo altrimenti_di_falso": {
+    "main": [
+     [],
+     [
+      {
+       "node": "Azione altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  },
+  "settings": {
+   "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "versionId": "0bb9dd2d-f91e-44e5-abef-fa115c3f9f65"
+ },
+ {
+  "id": "bancoS4",
+  "name": "banco S4 - clic da robot, poi da browser",
+  "nodes": [
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S4-vero",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "0c50b662-991a-4ce0-ac6b-af5fbdd54768",
+    "name": "Innesco vero",
+    "webhookId": "b8f70bee-4eeb-4c36-aad0-5ce508554d61"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S4/vero] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     0
+    ],
+    "id": "e28ba092-071c-4048-a171-0a9eceb5e1de",
+    "name": "Cancello vero",
+    "webhookId": "df77d67e-c6f4-43c1-af49-73751e12de9b",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "f5438adf-c2e1-4057-a4c9-7b8c82f55430",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     0
+    ],
+    "id": "64cecb22-723e-4cd5-af51-3a1153f2e875",
+    "name": "Controllo vero"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S4"
+       },
+       {
+        "name": "c",
+        "value": "vero"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     0
+    ],
+    "id": "a8b76db6-a3d5-48b6-af21-134b2193f5b5",
+    "name": "Azione vero"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S4-esiste",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     220
+    ],
+    "id": "65f0b1f0-0810-4a6d-a6b5-638324ab3df6",
+    "name": "Innesco esiste",
+    "webhookId": "6022c622-c51e-436f-a52a-94c032b2c2b1"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S4/esiste] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     220
+    ],
+    "id": "8349bc13-6650-41d8-a2c6-caa78ce3fdb7",
+    "name": "Cancello esiste",
+    "webhookId": "324ef1ce-0f91-452e-ab7c-bdb32f85675d",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "4766475c-ae9b-4b89-a2b7-0401d01ce278",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "exists",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     220
+    ],
+    "id": "31562016-473d-4b78-a568-079d942ae3e7",
+    "name": "Controllo esiste"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S4"
+       },
+       {
+        "name": "c",
+        "value": "esiste"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     220
+    ],
+    "id": "d48a0b2a-9e4c-4fba-a86c-89b339dbee4f",
+    "name": "Azione esiste"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S4-nessuno",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     440
+    ],
+    "id": "95c7518e-9e03-4909-aec7-2e2922393726",
+    "name": "Innesco nessuno",
+    "webhookId": "b1c540ad-da80-4e5e-a6b6-cc68b3c8adb5"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S4/nessuno] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     440
+    ],
+    "id": "f27f6e4c-ffac-43fa-a2c5-e5d82cd12b01",
+    "name": "Cancello nessuno",
+    "webhookId": "a79e7ee8-e639-467e-a36c-6d71919d2b28",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S4"
+       },
+       {
+        "name": "c",
+        "value": "nessuno"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     440
+    ],
+    "id": "542363b3-ec00-4975-a3a5-e5a73bdbe72f",
+    "name": "Azione nessuno"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S4-diverso_da_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     660
+    ],
+    "id": "c172c960-8e45-458c-a5ca-94be93fdf564",
+    "name": "Innesco diverso_da_falso",
+    "webhookId": "54fab3a4-8eec-4bc3-a838-05c4617b6579"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S4/diverso_da_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     660
+    ],
+    "id": "726b7ff6-5415-43d9-abfc-3967dca2ad5c",
+    "name": "Cancello diverso_da_falso",
+    "webhookId": "a1b14ba8-4124-464c-a9ba-2077ba492023",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "a7839483-d73d-45c0-af49-f232cbe9900d",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": false,
+        "operator": {
+         "type": "boolean",
+         "operation": "notEquals"
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     660
+    ],
+    "id": "7c48e481-424e-41b0-a35c-ff226a7e96b6",
+    "name": "Controllo diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S4"
+       },
+       {
+        "name": "c",
+        "value": "diverso_da_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     660
+    ],
+    "id": "1913eadf-bc3c-4f9c-a980-e31a41dcd124",
+    "name": "Azione diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S4-altrimenti_di_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     880
+    ],
+    "id": "8db8f0fa-59b6-4773-a563-c1d85c130bd7",
+    "name": "Innesco altrimenti_di_falso",
+    "webhookId": "e5428099-d5cd-4ce7-a03d-81a3528cc23d"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S4/altrimenti_di_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     880
+    ],
+    "id": "524b3e87-bcbb-463f-a393-71873b447195",
+    "name": "Cancello altrimenti_di_falso",
+    "webhookId": "ef202200-f246-41e4-a763-cce4ef1df405",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "36b7454d-5f62-4516-a3b8-34bfeb1ad951",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "false",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     880
+    ],
+    "id": "1c2c1845-913d-4e6a-a37c-3df6e408362a",
+    "name": "Controllo altrimenti_di_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S4"
+       },
+       {
+        "name": "c",
+        "value": "altrimenti_di_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     880
+    ],
+    "id": "5e8fe6d2-5b16-46dc-ad35-07cf1beded28",
+    "name": "Azione altrimenti_di_falso"
+   }
+  ],
+  "connections": {
+   "Innesco vero": {
+    "main": [
+     [
+      {
+       "node": "Cancello vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello vero": {
+    "main": [
+     [
+      {
+       "node": "Controllo vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo vero": {
+    "main": [
+     [
+      {
+       "node": "Azione vero",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco esiste": {
+    "main": [
+     [
+      {
+       "node": "Cancello esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello esiste": {
+    "main": [
+     [
+      {
+       "node": "Controllo esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo esiste": {
+    "main": [
+     [
+      {
+       "node": "Azione esiste",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco nessuno": {
+    "main": [
+     [
+      {
+       "node": "Cancello nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello nessuno": {
+    "main": [
+     [
+      {
+       "node": "Azione nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Innesco diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Azione diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo altrimenti_di_falso": {
+    "main": [
+     [],
+     [
+      {
+       "node": "Azione altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  },
+  "settings": {
+   "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "versionId": "aa4ea3ad-57e8-4197-a3d5-84c3b8003939"
+ },
+ {
+  "id": "bancoS5",
+  "name": "banco S5 - errore d'invio, con \"prosegui\"",
+  "nodes": [
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S5-vero",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "efae73ef-340c-4a0f-a79a-7dff7cc1330d",
+    "name": "Innesco vero",
+    "webhookId": "301645b8-e24a-475f-a785-a60cb06647a6"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "rifiuta@prova.invalid",
+     "subject": "[S5/vero] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     0
+    ],
+    "id": "8096b312-7e1f-4fa2-ab35-a064764ef568",
+    "name": "Cancello vero",
+    "webhookId": "21e32d25-1fa8-4143-adf3-ecf37d9486af",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    },
+    "onError": "continueRegularOutput"
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "a40cef15-feb3-4f36-a43c-364ca67c1a9b",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     0
+    ],
+    "id": "16c89ef3-0eea-495c-a419-c9db638d98fe",
+    "name": "Controllo vero"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S5"
+       },
+       {
+        "name": "c",
+        "value": "vero"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     0
+    ],
+    "id": "3b3f7802-2edd-446a-acb0-d0e63477436d",
+    "name": "Azione vero"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S5-esiste",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     220
+    ],
+    "id": "586a4f2b-7e71-416d-a488-54ea7f24942c",
+    "name": "Innesco esiste",
+    "webhookId": "e9a2e98a-b6e8-43cb-a383-33ec6a5d07bc"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "rifiuta@prova.invalid",
+     "subject": "[S5/esiste] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     220
+    ],
+    "id": "3f3a59b9-ae74-4e7f-ad19-d01308796699",
+    "name": "Cancello esiste",
+    "webhookId": "9cf7a5f3-15ed-4460-a8fe-9f7a926dd208",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    },
+    "onError": "continueRegularOutput"
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "f9b15928-1c59-4d62-a9bd-9c720fd6a7c0",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "exists",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     220
+    ],
+    "id": "ba15f2f4-59c6-4f2f-a5e5-6e6053109c35",
+    "name": "Controllo esiste"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S5"
+       },
+       {
+        "name": "c",
+        "value": "esiste"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     220
+    ],
+    "id": "098aa188-1996-4e73-adda-f9967fd9e1ae",
+    "name": "Azione esiste"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S5-nessuno",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     440
+    ],
+    "id": "06c4f7ab-9c62-4582-a9fa-0ef6d7a520a2",
+    "name": "Innesco nessuno",
+    "webhookId": "046be0b8-8940-4730-a112-05b0c1970fd2"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "rifiuta@prova.invalid",
+     "subject": "[S5/nessuno] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     440
+    ],
+    "id": "07f79333-df42-47ac-a720-b267c9744571",
+    "name": "Cancello nessuno",
+    "webhookId": "cf720ab7-06a7-4aea-a33a-bad608bdea36",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    },
+    "onError": "continueRegularOutput"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S5"
+       },
+       {
+        "name": "c",
+        "value": "nessuno"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     440
+    ],
+    "id": "81d3df10-7b0c-4c40-a9eb-f79ba0a2a5b8",
+    "name": "Azione nessuno"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S5-diverso_da_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     660
+    ],
+    "id": "65a0a689-0645-49f8-a536-5ce6675db72f",
+    "name": "Innesco diverso_da_falso",
+    "webhookId": "6bf43211-1a91-40dd-a068-87047ed9b406"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "rifiuta@prova.invalid",
+     "subject": "[S5/diverso_da_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     660
+    ],
+    "id": "902079e1-97ac-40c9-a774-1042b70a61b7",
+    "name": "Cancello diverso_da_falso",
+    "webhookId": "13634549-f76c-4077-a597-eb80348d6946",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    },
+    "onError": "continueRegularOutput"
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "b035156f-db17-4ae0-a859-ed8a81042d0b",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": false,
+        "operator": {
+         "type": "boolean",
+         "operation": "notEquals"
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     660
+    ],
+    "id": "1aa2b079-12c4-491f-a5db-09f0f48848b5",
+    "name": "Controllo diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S5"
+       },
+       {
+        "name": "c",
+        "value": "diverso_da_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     660
+    ],
+    "id": "3323092a-2a61-4695-a190-2f6b2e9e45d6",
+    "name": "Azione diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S5-altrimenti_di_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     880
+    ],
+    "id": "648d05a6-439a-452d-ac67-9f00024052e9",
+    "name": "Innesco altrimenti_di_falso",
+    "webhookId": "98789f31-403a-46cd-a34f-f15eb811c951"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "rifiuta@prova.invalid",
+     "subject": "[S5/altrimenti_di_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     880
+    ],
+    "id": "b694c6ec-a048-427b-a9e0-14ea5dba32a9",
+    "name": "Cancello altrimenti_di_falso",
+    "webhookId": "41ca12a8-90f9-46cc-a424-d62043ff4a78",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    },
+    "onError": "continueRegularOutput"
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "aa94cd47-8306-4465-a0dd-f32546a8e2da",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "false",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     880
+    ],
+    "id": "cb13de9a-b603-42eb-a708-85fffb25df64",
+    "name": "Controllo altrimenti_di_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S5"
+       },
+       {
+        "name": "c",
+        "value": "altrimenti_di_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     880
+    ],
+    "id": "d73b1b6e-911d-44a3-a991-06d300ee4e73",
+    "name": "Azione altrimenti_di_falso"
+   }
+  ],
+  "connections": {
+   "Innesco vero": {
+    "main": [
+     [
+      {
+       "node": "Cancello vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello vero": {
+    "main": [
+     [
+      {
+       "node": "Controllo vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo vero": {
+    "main": [
+     [
+      {
+       "node": "Azione vero",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco esiste": {
+    "main": [
+     [
+      {
+       "node": "Cancello esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello esiste": {
+    "main": [
+     [
+      {
+       "node": "Controllo esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo esiste": {
+    "main": [
+     [
+      {
+       "node": "Azione esiste",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco nessuno": {
+    "main": [
+     [
+      {
+       "node": "Cancello nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello nessuno": {
+    "main": [
+     [
+      {
+       "node": "Azione nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Innesco diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Azione diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo altrimenti_di_falso": {
+    "main": [
+     [],
+     [
+      {
+       "node": "Azione altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  },
+  "settings": {
+   "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "versionId": "08586efb-73ae-4161-a154-9697bcec698f"
+ },
+ {
+  "id": "bancoS6",
+  "name": "banco S6 - errore d'invio, senza \"prosegui\"",
+  "nodes": [
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S6-vero",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "f11268da-ea09-42ca-a4ed-e80386fad15f",
+    "name": "Innesco vero",
+    "webhookId": "01bbaec7-6b2a-4390-a32a-bd5fa237007f"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "rifiuta@prova.invalid",
+     "subject": "[S6/vero] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     0
+    ],
+    "id": "b0dff06b-126b-4fa2-a439-27fdf2b8a727",
+    "name": "Cancello vero",
+    "webhookId": "8c791f4d-5fdd-40e3-a5e5-8ffaa3d3356b",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "a1f4850c-5a5b-437f-ae0a-5254483258f1",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     0
+    ],
+    "id": "696cdd3d-be4a-45ec-a152-ca8005b2e35f",
+    "name": "Controllo vero"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S6"
+       },
+       {
+        "name": "c",
+        "value": "vero"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     0
+    ],
+    "id": "65abf53e-db1e-4afb-a189-ef5c73d1e372",
+    "name": "Azione vero"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S6-esiste",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     220
+    ],
+    "id": "b5c911f1-732f-40c7-aee6-2dcf3f9f33a3",
+    "name": "Innesco esiste",
+    "webhookId": "869b1ff1-81af-462e-a47a-3e2546fe59cd"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "rifiuta@prova.invalid",
+     "subject": "[S6/esiste] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     220
+    ],
+    "id": "1ea72bd3-7b79-4b42-aaac-b475f37a86be",
+    "name": "Cancello esiste",
+    "webhookId": "14f614fb-e57b-4ce9-aadb-8b6e5ba3648a",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "a3ec64d9-70ff-420c-a87b-74717ad9d32e",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "exists",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     220
+    ],
+    "id": "0d16461c-fe88-44ca-add7-86991ad9e37c",
+    "name": "Controllo esiste"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S6"
+       },
+       {
+        "name": "c",
+        "value": "esiste"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     220
+    ],
+    "id": "963362c5-94e6-46ac-a890-66b17628cbaa",
+    "name": "Azione esiste"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S6-nessuno",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     440
+    ],
+    "id": "e3ade221-9bd1-4cad-af65-4f0970c20194",
+    "name": "Innesco nessuno",
+    "webhookId": "9e2939a0-7d50-4038-a202-b2d82bef7f37"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "rifiuta@prova.invalid",
+     "subject": "[S6/nessuno] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     440
+    ],
+    "id": "3e683049-f871-44c5-a400-cb1d069b40b0",
+    "name": "Cancello nessuno",
+    "webhookId": "5afb5ef7-c01e-4d00-a143-2ac1b3cc7b0f",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S6"
+       },
+       {
+        "name": "c",
+        "value": "nessuno"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     440
+    ],
+    "id": "511005f7-8882-44b8-a292-b35f2d05cc9c",
+    "name": "Azione nessuno"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S6-diverso_da_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     660
+    ],
+    "id": "d40c412b-76de-41cb-a29e-41628dc4dc70",
+    "name": "Innesco diverso_da_falso",
+    "webhookId": "b98284eb-9fd7-4bd7-a7e1-5ac9a337ec80"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "rifiuta@prova.invalid",
+     "subject": "[S6/diverso_da_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     660
+    ],
+    "id": "ba733d7b-7df1-45f5-a966-db821166d1a7",
+    "name": "Cancello diverso_da_falso",
+    "webhookId": "ee370593-0c45-4b01-aba4-1fb750172c82",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "2a322342-eeb3-44f0-a300-70da533a496e",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": false,
+        "operator": {
+         "type": "boolean",
+         "operation": "notEquals"
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     660
+    ],
+    "id": "7b6dac0e-7b17-44db-ae3e-aa0d930fbf2e",
+    "name": "Controllo diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S6"
+       },
+       {
+        "name": "c",
+        "value": "diverso_da_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     660
+    ],
+    "id": "7ed57821-f40b-4899-a5a1-17ebe0b13c81",
+    "name": "Azione diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S6-altrimenti_di_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     880
+    ],
+    "id": "d712bf26-fea4-4560-ac26-6c53b07dfc56",
+    "name": "Innesco altrimenti_di_falso",
+    "webhookId": "3609f851-c440-406a-a6ec-ec87a6860792"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "rifiuta@prova.invalid",
+     "subject": "[S6/altrimenti_di_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     880
+    ],
+    "id": "e3b6159f-2852-471c-a965-7989a5ffc75a",
+    "name": "Cancello altrimenti_di_falso",
+    "webhookId": "d848ec9e-6d84-4858-a520-70bafbcb8c7e",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "e502db1c-aac3-4bc6-aa9c-fb6b20c35fba",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "false",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     880
+    ],
+    "id": "1d665fe5-16d7-4ba4-a616-9729eea97956",
+    "name": "Controllo altrimenti_di_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S6"
+       },
+       {
+        "name": "c",
+        "value": "altrimenti_di_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     880
+    ],
+    "id": "c470366a-dd53-4e12-a849-49068c99b0e2",
+    "name": "Azione altrimenti_di_falso"
+   }
+  ],
+  "connections": {
+   "Innesco vero": {
+    "main": [
+     [
+      {
+       "node": "Cancello vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello vero": {
+    "main": [
+     [
+      {
+       "node": "Controllo vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo vero": {
+    "main": [
+     [
+      {
+       "node": "Azione vero",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco esiste": {
+    "main": [
+     [
+      {
+       "node": "Cancello esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello esiste": {
+    "main": [
+     [
+      {
+       "node": "Controllo esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo esiste": {
+    "main": [
+     [
+      {
+       "node": "Azione esiste",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco nessuno": {
+    "main": [
+     [
+      {
+       "node": "Cancello nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello nessuno": {
+    "main": [
+     [
+      {
+       "node": "Azione nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Innesco diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Azione diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo altrimenti_di_falso": {
+    "main": [
+     [],
+     [
+      {
+       "node": "Azione altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  },
+  "settings": {
+   "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "versionId": "9a9d92a8-232a-4592-af5e-6908a8936e4d"
+ },
+ {
+  "id": "bancoS7",
+  "name": "banco S7 - un solo pulsante: si'",
+  "nodes": [
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S7-vero",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "ff49e95b-9e8d-4926-a391-b3bc599e8b4b",
+    "name": "Innesco vero",
+    "webhookId": "84e73c36-208f-43e4-a5d2-bf945b5f4ac2"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S7/vero] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "single"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     0
+    ],
+    "id": "29d603ec-d62f-4db5-ace5-b9798754ba89",
+    "name": "Cancello vero",
+    "webhookId": "471baede-4239-4c89-a492-1db7c541475d",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "a780ef5f-4c9b-40b2-a4bc-ab7730a9e57c",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     0
+    ],
+    "id": "de4ded1b-cd0a-4ae2-aa8a-70957c23a605",
+    "name": "Controllo vero"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S7"
+       },
+       {
+        "name": "c",
+        "value": "vero"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     0
+    ],
+    "id": "49f45c44-812e-491e-aa58-134ccb90b29a",
+    "name": "Azione vero"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S7-esiste",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     220
+    ],
+    "id": "864dedf9-344f-4b7b-aef2-6e2e11e80fb4",
+    "name": "Innesco esiste",
+    "webhookId": "dedad192-f4ee-4f99-ab62-c0c9edcd5b0d"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S7/esiste] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "single"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     220
+    ],
+    "id": "a6e0ae85-8a2c-4d42-ad20-45e8df9500e5",
+    "name": "Cancello esiste",
+    "webhookId": "3a43ffd8-ea4f-4751-a4e3-f8f4b9cb90a5",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "389b36c1-01fb-4078-a104-f8d837ab1fbb",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "exists",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     220
+    ],
+    "id": "066272ed-ac01-490b-ab1b-bc1f737e6425",
+    "name": "Controllo esiste"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S7"
+       },
+       {
+        "name": "c",
+        "value": "esiste"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     220
+    ],
+    "id": "f4aa52d0-db2f-4d15-a45b-ce8ca6a3094a",
+    "name": "Azione esiste"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S7-nessuno",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     440
+    ],
+    "id": "90c68276-5ebc-41f2-a504-8d9f49b2ef95",
+    "name": "Innesco nessuno",
+    "webhookId": "6f9c797f-b632-47ee-a10a-b9d10448a7f2"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S7/nessuno] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "single"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     440
+    ],
+    "id": "621fe2b1-deb3-424d-abd1-e6de679d9983",
+    "name": "Cancello nessuno",
+    "webhookId": "6d58c587-a9ab-4f4b-aa81-91624e5d0160",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S7"
+       },
+       {
+        "name": "c",
+        "value": "nessuno"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     440
+    ],
+    "id": "c5e026e5-2a5d-4430-a799-2e12cb4bec19",
+    "name": "Azione nessuno"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S7-diverso_da_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     660
+    ],
+    "id": "efa1a704-2740-4046-ad71-29de3893c2e2",
+    "name": "Innesco diverso_da_falso",
+    "webhookId": "0995fc71-0a94-458b-a437-9c1d9a7e6f95"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S7/diverso_da_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "single"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     660
+    ],
+    "id": "7154c9f0-c5bc-45dc-a765-64e311b9c954",
+    "name": "Cancello diverso_da_falso",
+    "webhookId": "159ffd9c-5fa8-4942-a9ea-af87c5472fe8",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "1b8e3e30-fc82-49fa-a786-1d3bfd2d8eae",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": false,
+        "operator": {
+         "type": "boolean",
+         "operation": "notEquals"
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     660
+    ],
+    "id": "84420c0f-eb18-4061-a28a-f0becec8093e",
+    "name": "Controllo diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S7"
+       },
+       {
+        "name": "c",
+        "value": "diverso_da_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     660
+    ],
+    "id": "c65ff91c-2837-41ad-a2e5-a2147ce18453",
+    "name": "Azione diverso_da_falso"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S7-altrimenti_di_falso",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     880
+    ],
+    "id": "66498dfd-2845-4c98-aacf-2562c800c090",
+    "name": "Innesco altrimenti_di_falso",
+    "webhookId": "d3c451c0-25a5-4f0a-ae37-a0d084744ab5"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S7/altrimenti_di_falso] Approvi azione di prova",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "single"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     880
+    ],
+    "id": "881061ee-4aec-429b-a94a-ba1dce0dbd88",
+    "name": "Cancello altrimenti_di_falso",
+    "webhookId": "c0f77c58-97f7-480e-aa6a-b48e01112ff7",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "49724270-e8db-4c97-a79c-910a697bc2ce",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "false",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     880
+    ],
+    "id": "685403a9-4ea7-409a-af24-f58ec43b1f94",
+    "name": "Controllo altrimenti_di_falso"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S7"
+       },
+       {
+        "name": "c",
+        "value": "altrimenti_di_falso"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     720,
+     880
+    ],
+    "id": "c2be0a58-e8ce-4d3d-a42b-f6c5b1f37762",
+    "name": "Azione altrimenti_di_falso"
+   }
+  ],
+  "connections": {
+   "Innesco vero": {
+    "main": [
+     [
+      {
+       "node": "Cancello vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello vero": {
+    "main": [
+     [
+      {
+       "node": "Controllo vero",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo vero": {
+    "main": [
+     [
+      {
+       "node": "Azione vero",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco esiste": {
+    "main": [
+     [
+      {
+       "node": "Cancello esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello esiste": {
+    "main": [
+     [
+      {
+       "node": "Controllo esiste",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo esiste": {
+    "main": [
+     [
+      {
+       "node": "Azione esiste",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco nessuno": {
+    "main": [
+     [
+      {
+       "node": "Cancello nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello nessuno": {
+    "main": [
+     [
+      {
+       "node": "Azione nessuno",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Innesco diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo diverso_da_falso": {
+    "main": [
+     [
+      {
+       "node": "Azione diverso_da_falso",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Cancello altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello altrimenti_di_falso": {
+    "main": [
+     [
+      {
+       "node": "Controllo altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo altrimenti_di_falso": {
+    "main": [
+     [],
+     [
+      {
+       "node": "Azione altrimenti_di_falso",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  },
+  "settings": {
+   "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "versionId": "a2fa4232-5843-4b0f-ac1a-f14e785842f0"
+ },
+ {
+  "id": "bancoS8",
+  "name": "banco S8 - due cancelli in fila",
+  "nodes": [
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S8-difetto_scade",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "06a16021-774b-494c-abe6-30e9471f658f",
+    "name": "Innesco difetto_scade",
+    "webhookId": "4e50a7fe-6336-4037-a179-55299021d373"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S8/difetto_scade/A] Primo si",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     0
+    ],
+    "id": "ec1845b5-c183-4aa0-ad74-9d615a67a75c",
+    "name": "Cancello A difetto_scade",
+    "webhookId": "d8102083-3b52-4b6e-a83b-aae20fb806fe",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "c46b27af-432e-42a2-ad1e-00d1b60ddb51",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     0
+    ],
+    "id": "82d19ab1-4311-49a3-a16b-cc65b7b53f97",
+    "name": "Controllo A difetto_scade"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S8/difetto_scade/B] Secondo si",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "single"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     960,
+     0
+    ],
+    "id": "105e6917-3348-4107-a7e5-1fc2f0cbfb93",
+    "name": "Cancello B difetto_scade",
+    "webhookId": "2994c0c2-fbef-4a3d-a7f9-1457951f1086",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "c60edb71-800a-4773-a4db-1ab3149664e2",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "exists",
+         "singleValue": true
+        }
+       },
+       {
+        "id": "dce06788-0893-499e-ad1d-c1d931a2a690",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     1200,
+     0
+    ],
+    "id": "1959bdcb-daf7-4a2f-aab9-cbcd13cd6196",
+    "name": "Controllo B difetto_scade"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S8"
+       },
+       {
+        "name": "c",
+        "value": "difetto_scade"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     1440,
+     -60
+    ],
+    "id": "07ce0510-1f3a-443a-adc6-d2beaec0bca9",
+    "name": "Azione difetto_scade"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/rifiuto",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S8"
+       },
+       {
+        "name": "c",
+        "value": "difetto_scade"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     1440,
+     60
+    ],
+    "id": "d383ecdc-0edb-48e5-a8fe-e8fef28589ba",
+    "name": "Rifiuto difetto_scade"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S8-difetto_si",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     260
+    ],
+    "id": "ded8d67f-7df2-4e9f-a5b9-4daa83301152",
+    "name": "Innesco difetto_si",
+    "webhookId": "a7d055de-ca25-4ae6-a4c3-bae6a76c680b"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S8/difetto_si/A] Primo si",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     260
+    ],
+    "id": "b392a1df-c5fc-4ce9-a379-8284544e9b69",
+    "name": "Cancello A difetto_si",
+    "webhookId": "a5b1cc80-dd57-4b65-ae10-0f24dcc1cd47",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "d6a72c26-ce82-4e2b-a635-e709ddef2616",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     260
+    ],
+    "id": "0b0d1db8-6aca-4721-a2e7-74bab0a520d2",
+    "name": "Controllo A difetto_si"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S8/difetto_si/B] Secondo si",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "single"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     960,
+     260
+    ],
+    "id": "855ccad5-a076-4a02-afa2-038349c9651f",
+    "name": "Cancello B difetto_si",
+    "webhookId": "0aa5220e-9872-4d73-a5c4-d410397f490c",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "ed1403e0-417e-462e-ad56-bc99854b8140",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "exists",
+         "singleValue": true
+        }
+       },
+       {
+        "id": "58d2e686-7c01-4c32-ad35-c04a2e3d1696",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     1200,
+     260
+    ],
+    "id": "39404ff6-2a83-45ff-a62f-08d9d2ff1128",
+    "name": "Controllo B difetto_si"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S8"
+       },
+       {
+        "name": "c",
+        "value": "difetto_si"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     1440,
+     200
+    ],
+    "id": "e737be7c-8525-403e-a77b-e6ca1633ea18",
+    "name": "Azione difetto_si"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/rifiuto",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S8"
+       },
+       {
+        "name": "c",
+        "value": "difetto_si"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     1440,
+     320
+    ],
+    "id": "2c393250-651f-4cd4-aa2f-d57c7752f5d2",
+    "name": "Rifiuto difetto_si"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S8-corretto_scade",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     520
+    ],
+    "id": "595fe411-b251-4605-a444-9d336645fab6",
+    "name": "Innesco corretto_scade",
+    "webhookId": "3a3d2d99-16cf-469c-a286-15dda2f827da"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S8/corretto_scade/A] Primo si",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     520
+    ],
+    "id": "39be0099-fa6e-4a16-a4e0-5a866002f906",
+    "name": "Cancello A corretto_scade",
+    "webhookId": "b0c4f7c4-8ac4-42f1-a01c-1e02d4b33d0a",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "e92466b9-51d4-4483-ad4a-0cf0f7eba926",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     520
+    ],
+    "id": "c00e1a7a-4b07-4cc2-a17d-d5a596f879d5",
+    "name": "Controllo A corretto_scade"
+   },
+   {
+    "parameters": {
+     "assignments": {
+      "assignments": [
+       {
+        "id": "156f4287-03d6-4df3-a9b1-50d231a502ff",
+        "name": "richiesta",
+        "value": "in attesa del secondo si",
+        "type": "string"
+       }
+      ]
+     },
+     "includeOtherFields": false,
+     "options": {}
+    },
+    "type": "n8n-nodes-base.set",
+    "typeVersion": 3.4,
+    "position": [
+     720,
+     520
+    ],
+    "id": "ace90262-a20e-4301-a073-67fa7248b419",
+    "name": "Pulisci corretto_scade"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S8/corretto_scade/B] Secondo si",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "single"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     960,
+     520
+    ],
+    "id": "16aeb8c1-84cc-4005-ab17-fb6e76fd0b87",
+    "name": "Cancello B corretto_scade",
+    "webhookId": "4e3c6c46-8096-434d-a6e2-ed53e97f81e2",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "ea8925f5-e712-427e-af43-54381ec2aebf",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "exists",
+         "singleValue": true
+        }
+       },
+       {
+        "id": "f5f80634-fd57-4c13-af97-4d8bbb3f82da",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     1200,
+     520
+    ],
+    "id": "2c60c5ec-4b90-4782-ae75-e48f831cf541",
+    "name": "Controllo B corretto_scade"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S8"
+       },
+       {
+        "name": "c",
+        "value": "corretto_scade"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     1440,
+     460
+    ],
+    "id": "4b11768d-e809-445a-a7bc-12e0928a8ba8",
+    "name": "Azione corretto_scade"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/rifiuto",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S8"
+       },
+       {
+        "name": "c",
+        "value": "corretto_scade"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     1440,
+     580
+    ],
+    "id": "9f7d2f3b-7e55-482f-a246-85d12a11d6e4",
+    "name": "Rifiuto corretto_scade"
+   },
+   {
+    "parameters": {
+     "httpMethod": "GET",
+     "path": "banco-S8-corretto_si",
+     "responseMode": "onReceived",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2,
+    "position": [
+     0,
+     780
+    ],
+    "id": "c40fe4f6-edda-416d-a141-564ed8488e90",
+    "name": "Innesco corretto_si",
+    "webhookId": "4e287cf6-1af9-4181-acd8-c9ba4d77f5e1"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S8/corretto_si/A] Primo si",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "double"
+      }
+     },
+     "options": {
+      "appendAttribution": false
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     240,
+     780
+    ],
+    "id": "5ba88f02-1247-476a-ad89-244f1fe040b9",
+    "name": "Cancello A corretto_si",
+    "webhookId": "8666daf7-5534-4a7a-adb0-246fd1a387a8",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "70e683e6-fd20-41c4-a476-332704abcb00",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     480,
+     780
+    ],
+    "id": "a3ce5b7e-9f1c-4e25-a41e-acee4c39e1da",
+    "name": "Controllo A corretto_si"
+   },
+   {
+    "parameters": {
+     "assignments": {
+      "assignments": [
+       {
+        "id": "5ed1164f-0619-42b0-aba5-3356cfbd0c62",
+        "name": "richiesta",
+        "value": "in attesa del secondo si",
+        "type": "string"
+       }
+      ]
+     },
+     "includeOtherFields": false,
+     "options": {}
+    },
+    "type": "n8n-nodes-base.set",
+    "typeVersion": 3.4,
+    "position": [
+     720,
+     780
+    ],
+    "id": "7018c612-5a89-46db-a812-2f1b8aa229d6",
+    "name": "Pulisci corretto_si"
+   },
+   {
+    "parameters": {
+     "operation": "sendAndWait",
+     "fromEmail": "cancello@prova.invalid",
+     "toEmail": "approvatore@prova.invalid",
+     "subject": "[S8/corretto_si/B] Secondo si",
+     "message": "Banco di prova: approvi questa azione?",
+     "approvalOptions": {
+      "values": {
+       "approvalType": "single"
+      }
+     },
+     "options": {
+      "appendAttribution": false,
+      "limitWaitTime": {
+       "values": {
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 1,
+        "resumeUnit": "minutes"
+       }
+      }
+     }
+    },
+    "type": "n8n-nodes-base.emailSend",
+    "typeVersion": 2.1,
+    "position": [
+     960,
+     780
+    ],
+    "id": "90e6ff6c-ae55-4183-a78c-576dd169659c",
+    "name": "Cancello B corretto_si",
+    "webhookId": "b815680f-6aa7-4ef1-ac8b-2c3d3744e96d",
+    "credentials": {
+     "smtp": {
+      "id": "postaFinta000001",
+      "name": "Posta finta"
+     }
+    }
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "strict",
+       "version": 2
+      },
+      "combinator": "and",
+      "conditions": [
+       {
+        "id": "697a2e0e-4de5-499b-af2b-c4b1e0d8d4e9",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "exists",
+         "singleValue": true
+        }
+       },
+       {
+        "id": "3afcdab7-f463-45ad-adee-e2f6e92ae3f4",
+        "leftValue": "={{ $json.data.approved }}",
+        "rightValue": "",
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ]
+     },
+     "options": {}
+    },
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+     1200,
+     780
+    ],
+    "id": "e398df2a-e412-44c0-a2cf-3f1ac1f7a32d",
+    "name": "Controllo B corretto_si"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/azione",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S8"
+       },
+       {
+        "name": "c",
+        "value": "corretto_si"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     1440,
+     720
+    ],
+    "id": "adad19d4-56c0-435a-ab26-d887c1c9766b",
+    "name": "Azione corretto_si"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8099/rifiuto",
+     "sendQuery": true,
+     "queryParameters": {
+      "parameters": [
+       {
+        "name": "s",
+        "value": "S8"
+       },
+       {
+        "name": "c",
+        "value": "corretto_si"
+       }
+      ]
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}",
+     "options": {}
+    },
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     1440,
+     840
+    ],
+    "id": "444a7492-1dc5-4ac9-abb7-71b103f9773e",
+    "name": "Rifiuto corretto_si"
+   }
+  ],
+  "connections": {
+   "Innesco difetto_scade": {
+    "main": [
+     [
+      {
+       "node": "Cancello A difetto_scade",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello A difetto_scade": {
+    "main": [
+     [
+      {
+       "node": "Controllo A difetto_scade",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello B difetto_scade": {
+    "main": [
+     [
+      {
+       "node": "Controllo B difetto_scade",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo B difetto_scade": {
+    "main": [
+     [
+      {
+       "node": "Azione difetto_scade",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     [
+      {
+       "node": "Rifiuto difetto_scade",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo A difetto_scade": {
+    "main": [
+     [
+      {
+       "node": "Cancello B difetto_scade",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco difetto_si": {
+    "main": [
+     [
+      {
+       "node": "Cancello A difetto_si",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello A difetto_si": {
+    "main": [
+     [
+      {
+       "node": "Controllo A difetto_si",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello B difetto_si": {
+    "main": [
+     [
+      {
+       "node": "Controllo B difetto_si",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo B difetto_si": {
+    "main": [
+     [
+      {
+       "node": "Azione difetto_si",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     [
+      {
+       "node": "Rifiuto difetto_si",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo A difetto_si": {
+    "main": [
+     [
+      {
+       "node": "Cancello B difetto_si",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Innesco corretto_scade": {
+    "main": [
+     [
+      {
+       "node": "Cancello A corretto_scade",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello A corretto_scade": {
+    "main": [
+     [
+      {
+       "node": "Controllo A corretto_scade",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello B corretto_scade": {
+    "main": [
+     [
+      {
+       "node": "Controllo B corretto_scade",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo B corretto_scade": {
+    "main": [
+     [
+      {
+       "node": "Azione corretto_scade",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     [
+      {
+       "node": "Rifiuto corretto_scade",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo A corretto_scade": {
+    "main": [
+     [
+      {
+       "node": "Pulisci corretto_scade",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Pulisci corretto_scade": {
+    "main": [
+     [
+      {
+       "node": "Cancello B corretto_scade",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Innesco corretto_si": {
+    "main": [
+     [
+      {
+       "node": "Cancello A corretto_si",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello A corretto_si": {
+    "main": [
+     [
+      {
+       "node": "Controllo A corretto_si",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Cancello B corretto_si": {
+    "main": [
+     [
+      {
+       "node": "Controllo B corretto_si",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo B corretto_si": {
+    "main": [
+     [
+      {
+       "node": "Azione corretto_si",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     [
+      {
+       "node": "Rifiuto corretto_si",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Controllo A corretto_si": {
+    "main": [
+     [
+      {
+       "node": "Pulisci corretto_si",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Pulisci corretto_si": {
+    "main": [
+     [
+      {
+       "node": "Cancello B corretto_si",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  },
+  "settings": {
+   "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "versionId": "f33d62a7-d8b1-42c4-aad7-8eaf1c869b27"
+ }
+]
