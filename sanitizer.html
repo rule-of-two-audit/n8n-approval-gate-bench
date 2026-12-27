@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none';" />
+  <title>n8n Workflow Offline Sanitizer &amp; Rule-of-Two Pre-Check</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --border: #2a303c;
+      --text: #e6eaf2;
+      --muted: #98a2b3;
+      --accent: #5b9cf6;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .sub { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #12161f;
+      color: var(--ok);
+      margin-right: 6px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    textarea {
+      width: 100%;
+      min-height: 240px;
+      background: #0b0d11;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      resize: vertical;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+    button, label.btn {
+      background: var(--accent);
+      color: #08101c;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button.secondary, label.btn.secondary {
+      background: #232836;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    input[type="file"] { display: none; }
+    .opts { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0; font-size: 0.86rem; color: var(--muted); }
+    .opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .notice {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #12151d;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .finding {
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border-left: 4px solid var(--warn);
+      background: #11141c;
+      font-size: 0.88rem;
+    }
+    .finding.high { border-left-color: var(--danger); }
+    .finding.info { border-left-color: var(--accent); }
+    .finding strong { display: block; margin-bottom: 2px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      background: #11141c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .stat b { display: block; font-size: 1.2rem; color: var(--text); margin-top: 2px; }
+    .err { color: var(--danger); font-weight: 600; margin-top: 8px; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <span class="badge">100% Offline</span>
+      <span class="badge">Zero Network Calls (CSP: default-src 'none')</span>
+      <span class="badge">Single-File MIT</span>
+    </div>
+    <h1>n8n Workflow Sanitizer &amp; Rule-of-Two Pre-Check</h1>
+    <p class="sub">
+      Strip secrets, <code>pinData</code>, credential IDs, tokens, private URLs, and emails locally in your browser before sharing an n8n export, and run a free preliminary check for known approval-gate &amp; Rule-of-Two hazards.
+    </p>
+
+    <div class="card">
+      <h2>1. Load Your n8n Workflow Export (.json)</h2>
+      <div class="row">
+        <label class="btn" for="fileInput">Choose .json File</label>
+        <input id="fileInput" type="file" accept=".json,application/json" />
+        <button id="runBtn">Sanitize &amp; Run Pre-Check</button>
+        <button id="clearBtn" class="secondary">Clear</button>
+      </div>
+      <div class="opts">
+        <label><input type="checkbox" id="optPinData" checked /> Strip <code>pinData</code> &amp; execution data</label>
+        <label><input type="checkbox" id="optCreds" checked /> Redact credential IDs &amp; names</label>
+        <label><input type="checkbox" id="optSecrets" checked /> Redact API keys, Bearer/JWT &amp; hardcoded secrets</label>
+        <label><input type="checkbox" id="optUrls" checked /> Redact private/webhook URLs, IPs, emails &amp; chat IDs</label>
+        <label><input type="checkbox" id="optSkeleton" /> Skeleton-only mode (keep only node types, connections &amp; gate params)</label>
+      </div>
+      <textarea id="inputJson" placeholder="Paste your exported n8n workflow JSON here, or choose a .json file above..."></textarea>
+      <div id="errBox" class="err"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>2. Preliminary Rule-of-Two &amp; Gate Pre-Check</h2>
+        <div class="stats" id="statsBox">
+          <div class="stat">Nodes<b id="stNodes">0</b></div>
+          <div class="stat">Approval Gates<b id="stGates">0</b></div>
+          <div class="stat">Findings<b id="stFindings">0</b></div>
+          <div class="stat">Redactions<b id="stRedactions">0</b></div>
+        </div>
+        <div id="findingsBox">
+          <div class="notice">Load a workflow and click <b>Sanitize &amp; Run Pre-Check</b> to see findings.</div>
+        </div>
+        <div class="notice">
+          <strong>Honest scope:</strong> This browser pre-check only flags static patterns proven by <code>n8n-approval-gate-bench</code> (chained <code>sendAndWait</code> timeout carryover, <code>continueOnFail</code> on gates, untrusted triggers reaching external sinks). It <strong>never certifies a workflow as safe</strong> and does not replace dynamic offline execution.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Sanitized Output (Safe to Review Before Sharing)</h2>
+        <textarea id="outputJson" readonly placeholder="Sanitized JSON will appear here..."></textarea>
+        <div class="row">
+          <button id="downloadBtn" disabled>Download Sanitized .json</button>
+          <button id="copyBtn" class="secondary" disabled>Copy to Clipboard</button>
+          <span id="copyStatus" style="font-size:0.84rem;color:var(--ok);"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2>4. Next Steps &amp; Open-Source Bench</h2>
+      <p class="sub" style="margin:0;">
+        Open this file locally (<code>file://</code>) anytime—its strict <code>Content-Security-Policy: default-src 'none'</code> blocks all network calls.
+        Run the 44-cell offline bench on real, unmodified n8n via the MIT repository:
+        <a href="https://github.com/rule-of-two-audit/n8n-approval-gate-bench" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">github.com/rule-of-two-audit/n8n-approval-gate-bench</a>.
+        Need an AI-assisted, independently cross-checked, reproducible Rule-of-Two &amp; approval-gate audit on your sanitized export (zero live access, 48h report + minimal JSON patch, 100% refund if nothing reproducible is found)?
+        <a href="https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">€99 Pilot on Gumroad</a>.
+      </p>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var SECRET_KEY_RE = /(api[_-]?key|secret|token|password|passwd|pwd|auth|bearer|private[_-]?key|client[_-]?secret|webhook[_-]?secret|access[_-]?key|signing[_-]?key|cookie|session)/i;
+    var CHAT_KEY_RE = /^(chatId|chat_id|channelId|channel_id|recipient|toEmail|fromEmail|phoneNumber|accountSid)$/i;
+
+    var SECRET_VAL_PATTERNS = [
+      { re: /\bBearer\s+[A-Za-z0-9._~+/-]{12,}=*/gi, rep: "Bearer REDACTED_TOKEN" },
+      { re: /\bBasic\s+[A-Za-z0-9+/=]{12,}/gi, rep: "Basic REDACTED_BASIC_AUTH" },
+      { re: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, rep: "REDACTED_JWT" },
+      { re: /\b(sk|pk|rk)_(live|test)_[A-Za-z0-9]{12,}\b/g, rep: "REDACTED_STRIPE_KEY" },
+      { re: /\b(sk-proj-|sk-ant-|sk-)[A-Za-z0-9_-]{16,}\b/g, rep: "REDACTED_API_KEY" },
+      { re: /\b(ghp|gho|ghu|ghs|ghr|github_pat)_[A-Za-z0-9_]{16,}\b/g, rep: "REDACTED_GITHUB_TOKEN" },
+      { re: /\bxox[baprs]-[A-Za-z0-9-]{12,}\b/g, rep: "REDACTED_SLACK_TOKEN" },
+      { re: /\bAKIA[0-9A-Z]{16}\b/g, rep: "REDACTED_AWS_KEY" },
+      { re: /\b\d{8,12}:[A-Za-z0-9_-]{30,}\b/g, rep: "REDACTED_TELEGRAM_BOT_TOKEN" },
+      { re: /-----BEGIN [A-Z ]+ PRIVATE KEY-----[\s\S]*?-----END [A-Z ]+ PRIVATE KEY-----/g, rep: "REDACTED_PRIVATE_KEY" }
+    ];
+
+    var EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
+    var URL_WITH_QUERY_OR_HOOK_RE = /https?:\/\/[^\s"'<>]+/gi;
+    var IPV4_RE = /\b(?:10\.|127\.|172\.(?:1[6-9]|2\d|3[01])\.|192\.168\.)\d{1,3}\.\d{1,3}\b/g;
+
+    function isExpression(str) {
+      return typeof str === "string" && (str.indexOf("={{") === 0 || str.indexOf("{{") !== -1);
+    }
+
+    function redactString(val, keyName, opts, counter) {
+      var out = val;
+
+      if (opts.secrets && keyName && SECRET_KEY_RE.test(keyName) && !isExpression(out) && out.length > 0) {
+        counter.n++;
+        return "REDACTED_" + keyName.toUpperCase().replace(/[^A-Z0-9]/g, "_");
+      }
+
+      if (opts.urls && keyName && CHAT_KEY_RE.test(keyName) && !isExpression(out) && out.length > 0) {
+        counter.n++;
+        return "REDACTED_" + keyName.toUpperCase();
+      }
+
+      if (opts.secrets) {
+        for (var i = 0; i < SECRET_VAL_PATTERNS.length; i++) {
+          var p = SECRET_VAL_PATTERNS[i];
+          var next = out.replace(p.re, function () { counter.n++; return p.rep; });
+          out = next;
+        }
+      }
+
+      if (opts.urls) {
+        out = out.replace(EMAIL_RE, function () { counter.n++; return "redacted@example.invalid"; });
+        out = out.replace(IPV4_RE, function () { counter.n++; return "192.0.2.1"; });
+        out = out.replace(URL_WITH_QUERY_OR_HOOK_RE, function (u) {
+          if (/^https?:\/\/(example\.(com|org|invalid)|127\.0\.0\.1|localhost)/i.test(u)) return u;
+          counter.n++;
+          try {
+            var parsed = new URL(u);
+            var hasSensitive = /hooks|webhook|token|key|secret|auth|slack|discord|telegram/i.test(u) || parsed.search.length > 1;
+            return parsed.protocol + "//" + (hasSensitive ? "redacted-host.invalid/REDACTED" : parsed.host + "/REDACTED_PATH");
+          } catch (e) {
+            return "https://redacted-host.invalid/REDACTED";
+          }
+        });
+      }
+
+      return out;
+    }
+
+    function deepSanitize(obj, keyName, opts, counter) {
+      if (obj === null || obj === undefined) return obj;
+      if (typeof obj === "string") return redactString(obj, keyName, opts, counter);
+      if (typeof obj === "number" && opts.urls && keyName && CHAT_KEY_RE.test(keyName)) {
+        counter.n++;
+        return "REDACTED_ID";
+      }
+      if (typeof obj !== "object") return obj;
+      if (Array.isArray(obj)) {
+        return obj.map(function (item) { return deepSanitize(item, keyName, opts, counter); });
+      }
+      var res = {};
+      var keys = Object.keys(obj);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (opts.pinData && (k === "pinData" || k === "staticData" || k === "shared")) {
+          if (obj[k] && Object.keys(obj[k]).length > 0) counter.n++;
+          continue;
+        }
+        if (opts.creds && k === "credentials" && obj[k] && typeof obj[k] === "object") {
+          var cleanCreds = {};
+          var cTypes = Object.keys(obj[k]);
+          for (var j = 0; j < cTypes.length; j++) {
+            var ct = cTypes[j];
+            cleanCreds[ct] = { id: "REDACTED_CRED_ID", name: "REDACTED_" + ct.toUpperCase() };
+            counter.n++;
+          }
+          res[k] = cleanCreds;
+          continue;
+        }
+        if (k === "webhookId" && typeof obj[k] === "string" && obj[k].length > 0) {
+          res[k] = "REDACTED_WEBHOOK_ID";
+          counter.n++;
+          continue;
+        }
+        res[k] = deepSanitize(obj[k], k, opts, counter);
+      }
+      return res;
+    }
+
+    function toSkeleton(wf, counter) {
+      var keepNode = function (n) {
+        var p = n.parameters || {};
+        var keptParams = {};
+        var allowKeys = [
+          "operation", "resource", "responseType", "approvalOptions", "options",
+          "conditions", "combineOperation", "mode", "method", "resume",
+          "limitWaitTime", "resumeAmount", "resumeUnit", "assignments"
+        ];
+        for (var i = 0; i < allowKeys.length; i++) {
+          var ak = allowKeys[i];
+          if (p[ak] !== undefined) keptParams[ak] = p[ak];
+        }
+        counter.n++;
+        return {
+          id: n.id || undefined,
+          name: n.name,
+          type: n.type,
+          typeVersion: n.typeVersion,
+          continueOnFail: n.continueOnFail || undefined,
+          onError: n.onError || undefined,
+          parameters: keptParams
+        };
+      };
+      return {
+        name: wf.name ? "SANITIZED_WORKFLOW" : undefined,
+        nodes: Array.isArray(wf.nodes) ? wf.nodes.map(keepNode) : [],
+        connections: wf.connections || {},
+        settings: wf.settings ? { executionOrder: wf.settings.executionOrder } : undefined
+      };
+    }
+
+    function isApprovalGate(node) {
+      var p = node.parameters || {};
+      var t = (node.type || "").toLowerCase();
+      if (p.operation === "sendAndWait") return true;
+      if (t.indexOf("wait") !== -1 && (p.resume === "webhook" || p.resume === "form")) return true;
+      if (/gotohuman|human.?in.?the.?loop|approval/i.test(t)) return true;
+      return false;
+    }
+
+    function isUntrustedTrigger(node) {
+      var t = (node.type || "").toLowerCase();
+      return /webhook|telegramtrigger|emailreadimap|gmailtrigger|slacktrigger|formtrigger|chattrigger|mcpservertrigger|discordtrigger/.test(t);
+    }
+
+    function isExternalSink(node) {
+      var t = (node.type || "").toLowerCase();
+      var p = node.parameters || {};
+      if (isApprovalGate(node)) return false;
+      if (/httprequest|emailsend|gmail|slack|telegram|postgres|mysql|mongodb|airtable|hubspot|stripe|github|ssh|executecommand/.test(t)) {
+        if (/trigger/.test(t)) return false;
+        if (t.indexOf("httprequest") !== -1 && p.method && p.method.toUpperCase() === "GET") return false;
+        return true;
+      }
+      return false;
+    }
+
+    function buildAdj(connections) {
+      var adj = {};
+      if (!connections || typeof connections !== "object") return adj;
+      var sources = Object.keys(connections);
+      for (var i = 0; i < sources.length; i++) {
+        var src = sources[i];
+        var outputs = connections[src];
+        if (!outputs || typeof outputs !== "object") continue;
+        var outTypes = Object.keys(outputs);
+        for (var j = 0; j < outTypes.length; j++) {
+          var branches = outputs[outTypes[j]];
+          if (!Array.isArray(branches)) continue;
+          for (var b = 0; b < branches.length; b++) {
+            var targets = branches[b];
+            if (!Array.isArray(targets)) continue;
+            for (var k = 0; k < targets.length; k++) {
+              var tgt = targets[k] && targets[k].node;
+              if (!tgt) continue;
+              if (!adj[src]) adj[src] = [];
+              if (adj[src].indexOf(tgt) === -1) adj[src].push(tgt);
+            }
+          }
+        }
+      }
+      return adj;
+    }
+
+    function reachable(start, adj) {
+      var seen = {};
+      var q = [start];
+      while (q.length) {
+        var cur = q.shift();
+        var nexts = adj[cur] || [];
+        for (var i = 0; i < nexts.length; i++) {
+          var nx = nexts[i];
+          if (!seen[nx]) {
+            seen[nx] = true;
+            q.push(nx);
+          }
+        }
+      }
+      return seen;
+    }
+
+    function analyzeWorkflow(wf) {
+      var nodes = Array.isArray(wf.nodes) ? wf.nodes : [];
+      var byName = {};
+      var gates = [];
+      var triggers = [];
+      var sinks = [];
+      var findings = [];
+
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (n && n.name) byName[n.name] = n;
+        if (isApprovalGate(n)) gates.push(n);
+        if (isUntrustedTrigger(n)) triggers.push(n);
+        if (isExternalSink(n)) sinks.push(n);
+      }
+
+      var adj = buildAdj(wf.connections);
+
+      // 1. Check continueOnFail / onError on approval gates
+      for (var g = 0; g < gates.length; g++) {
+        var gate = gates[g];
+        var p = gate.parameters || {};
+        var opts = p.options || {};
+        if (gate.continueOnFail === true || gate.onError === "continueRegularOutput") {
+          findings.push({
+            level: "high",
+            title: "Approval gate has continueOnFail / continueRegularOutput: " + gate.name,
+            detail: "If sending the approval request fails, n8n emits the incoming item downstream. Proven in bench scenario S5: weak downstream checks or prior data.approved can pass without approval."
+          });
+        }
+        if (opts.limitWaitTime === true || (opts.limitWaitTime && opts.limitWaitTime.values)) {
+          findings.push({
+            level: "warn",
+            title: "Approval gate uses timeout (limitWaitTime): " + gate.name,
+            detail: "On timeout with no reply, n8n outputs the item that ENTERED the gate (bench scenario S3/S8). Verify downstream checks require strict data.approved === true AND that no upstream node already set data.approved."
+          });
+        }
+        if (p.chatId && typeof p.chatId === "string" && /\$json|\$node/i.test(p.chatId)) {
+          findings.push({
+            level: "high",
+            title: "Dynamic approver target on gate: " + gate.name,
+            detail: "chatId references runtime input (" + p.chatId + "). Verify the approval request cannot be routed back to the untrusted trigger sender (Rule-of-Two Q1: Who answers?)."
+          });
+        }
+      }
+
+      // 2. Check chained approval gates (bench Part 2 / S8)
+      for (var g1 = 0; g1 < gates.length; g1++) {
+        var reach = reachable(gates[g1].name, adj);
+        for (var g2 = 0; g2 < gates.length; g2++) {
+          if (g1 === g2) continue;
+          if (reach[gates[g2].name]) {
+            findings.push({
+              level: "high",
+              title: "Chained approval gates detected: " + gates[g1].name + " -> " + gates[g2].name,
+              detail: "Proven in n8n-approval-gate-bench Part 2 (S8): if Gate 2 times out with no reply, Gate 1's data.approved: true can carry through into the downstream check unless explicitly stripped/reset or bound to a unique gate ID."
+            });
+          }
+        }
+      }
+
+      // 3. Rule-of-Two preliminary check: untrusted trigger -> external sink without any approval gate
+      if (triggers.length > 0 && sinks.length > 0 && gates.length === 0) {
+        findings.push({
+          level: "high",
+          title: "Potential Rule-of-Two path without approval gate",
+          detail: "Detected " + triggers.length + " untrusted trigger(s) (" + triggers.map(function (x) { return x.name; }).join(", ") + ") and " + sinks.length + " external/state-changing sink(s) (" + sinks.map(function (x) { return x.name; }).join(", ") + ") with 0 approval gates in this workflow."
+        });
+      }
+
+      if (findings.length === 0) {
+        findings.push({
+          level: "info",
+          title: "No known static patterns matched in this preliminary check",
+          detail: "This does NOT mean the workflow is safe. Complex expressions, sub-workflows, AI tool calls, and downstream IF-node semantics require a full static + dynamic audit."
+        });
+      }
+
+      return { nodesCount: nodes.length, gatesCount: gates.length, findings: findings };
+    }
+
+    // Exported for offline Node.js self-test when not in browser
+    if (typeof window === "undefined") return;
+
+    var fileInput = document.getElementById("fileInput");
+    var inputJson = document.getElementById("inputJson");
+    var outputJson = document.getElementById("outputJson");
+    var runBtn = document.getElementById("runBtn");
+    var clearBtn = document.getElementById("clearBtn");
+    var downloadBtn = document.getElementById("downloadBtn");
+    var copyBtn = document.getElementById("copyBtn");
+    var copyStatus = document.getElementById("copyStatus");
+    var errBox = document.getElementById("errBox");
+    var findingsBox = document.getElementById("findingsBox");
+    var lastFileName = "workflow.sanitized.json";
+
+    fileInput.addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      lastFileName = f.name.replace(/\.json$/i, "") + ".sanitized.json";
+      var reader = new FileReader();
+      reader.onload = function () {
+        inputJson.value = String(reader.result || "");
+        errBox.textContent = "";
+      };
+      reader.readAsText(f);
+    });
+
+    runBtn.addEventListener("click", function () {
+      errBox.textContent = "";
+      copyStatus.textContent = "";
+      var raw = inputJson.value.trim();
+      if (!raw) {
+        errBox.textContent = "Please paste or choose a workflow JSON first.";
+        return;
+      }
+      var parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        errBox.textContent = "Invalid JSON: " + e.message;
+        return;
+      }
+      var opts = {
+        pinData: document.getElementById("optPinData").checked,
+        creds: document.getElementById("optCreds").checked,
+        secrets: document.getElementById("optSecrets").checked,
+        urls: document.getElementById("optUrls").checked,
+        skeleton: document.getElementById("optSkeleton").checked
+      };
+      var counter = { n: 0 };
+      var workflows = Array.isArray(parsed) ? parsed : [parsed];
+      var totalNodes = 0, totalGates = 0, allFindings = [];
+      for (var i = 0; i < workflows.length; i++) {
+        var rep = analyzeWorkflow(workflows[i]);
+        totalNodes += rep.nodesCount;
+        totalGates += rep.gatesCount;
+        allFindings = allFindings.concat(rep.findings);
+      }
+      var sanitized = deepSanitize(parsed, "", opts, counter);
+      if (opts.skeleton) {
+        sanitized = Array.isArray(sanitized)
+          ? sanitized.map(function (w) { return toSkeleton(w, counter); })
+          : toSkeleton(sanitized, counter);
+      }
+
+      outputJson.value = JSON.stringify(sanitized, null, 2);
+      downloadBtn.disabled = false;
+      copyBtn.disabled = false;
+
+      document.getElementById("stNodes").textContent = String(totalNodes);
+      document.getElementById("stGates").textContent = String(totalGates);
+      document.getElementById("stFindings").textContent = String(allFindings.filter(function (f) { return f.level !== "info"; }).length);
+      document.getElementById("stRedactions").textContent = String(counter.n);
+
+      findingsBox.innerHTML = "";
+      for (var j = 0; j < allFindings.length; j++) {
+        var f = allFindings[j];
+        var div = document.createElement("div");
+        div.className = "finding " + f.level;
+        var st = document.createElement("strong");
+        st.textContent = "[" + f.level.toUpperCase() + "] " + f.title;
+        var p = document.createElement("div");
+        p.textContent = f.detail;
+        div.appendChild(st);
+        div.appendChild(p);
+        findingsBox.appendChild(div);
+      }
+    });
+
+    clearBtn.addEventListener("click", function () {
+      inputJson.value = "";
+      outputJson.value = "";
+      errBox.textContent = "";
+      copyStatus.textContent = "";
+      downloadBtn.disabled = true;
+      copyBtn.disabled = true;
+      document.getElementById("stNodes").textContent = "0";
+      document.getElementById("stGates").textContent = "0";
+      document.getElementById("stFindings").textContent = "0";
+      document.getElementById("stRedactions").textContent = "0";
+      findingsBox.innerHTML = '<div class="notice">Load a workflow and click <b>Sanitize &amp; Run Pre-Check</b> to see findings.</div>';
+    });
+
+    downloadBtn.addEventListener("click", function () {
+      var blob = new Blob([outputJson.value], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = lastFileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    copyBtn.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(outputJson.value).then(function () {
+          copyStatus.textContent = "Copied!";
+        });
+      } else {
+        outputJson.select();
+        document.execCommand("copy");
+        copyStatus.textContent = "Copied!";
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
