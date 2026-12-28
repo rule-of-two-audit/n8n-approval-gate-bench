@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Approval-Gate Verification Report — Sample White-Label Preview</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    :root {
+      --ink: #111827;
+      --muted: #4b5563;
+      --subtle: #6b7280;
+      --border: #e5e7eb;
+      --surface: #f9fafb;
+      --fail-bg: #fef2f2;
+      --fail-fg: #991b1b;
+      --fail-bd: #fecaca;
+      --pass-bg: #ecfdf5;
+      --pass-fg: #065f46;
+      --pass-bd: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-fg: #92400e;
+      --warn-bd: #fde68a;
+      --accent: #1f2937;
+      --banner-bg: #f8fafc;
+      --banner-bd: #cbd5e1;
+      --btn-bg: #111827;
+      --btn-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 10pt;
+      line-height: 1.45;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    /* Non-printable web preview banner (GitHub Pages visitors only) */
+    .no-print {
+      max-width: 210mm;
+      margin: 14px auto 0 auto;
+      padding: 14px 16px;
+      background: var(--banner-bg);
+      border: 1px solid var(--banner-bd);
+      border-radius: 8px;
+      font-size: 9pt;
+      color: var(--ink);
+    }
+    .preview-kicker {
+      font-size: 7.6pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .preview-title {
+      font-size: 11pt;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: var(--ink);
+    }
+    .outcomes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 680px) {
+      .outcomes-grid { grid-template-columns: 1fr; }
+    }
+    .outcome-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 8.3pt;
+      color: var(--muted);
+    }
+    .outcome-card strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 8.2pt;
+    }
+    .outcome-pass strong { color: var(--pass-fg); }
+    .outcome-fail strong { color: var(--fail-fg); }
+    .outcome-inc strong { color: var(--warn-fg); }
+    .static-note {
+      font-size: 8.2pt;
+      color: var(--warn-fg);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-bd);
+      border-radius: 5px;
+      padding: 6px 9px;
+      margin-bottom: 10px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .cta-primary {
+      display: inline-block;
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 8.8pt;
+      padding: 8px 14px;
+      border-radius: 6px;
+    }
+    .cta-primary:hover {
+      opacity: 0.92;
+    }
+    .cta-secondary {
+      font-size: 8.4pt;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .diagnostic-policy {
+      margin-top: 8px;
+      font-size: 8pt;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .diagnostic-policy em {
+      color: var(--ink);
+      font-style: italic;
+      font-weight: 500;
+    }
+    .page {
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 14mm;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      .page {
+        max-width: none;
+        padding: 0;
+      }
+    }
+    .watermark {
+      display: inline-block;
+      font-size: 7.5pt;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: 4px;
+      padding: 3px 8px;
+      margin-bottom: 10px;
+    }
+    header {
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 15pt;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 16px;
+      font-size: 8.8pt;
+      color: var(--muted);
+    }
+    .meta-grid strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .verdict-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      margin-bottom: 13px;
+      break-inside: avoid;
+    }
+    .verdict-label {
+      font-size: 8.2pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .verdict-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 8.2pt;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill-fail {
+      background: var(--fail-bg);
+      color: var(--fail-fg);
+      border-color: var(--fail-bd);
+    }
+    .pill-pass {
+      background: var(--pass-bg);
+      color: var(--pass-fg);
+      border-color: var(--pass-bd);
+    }
+    .arrow {
+      font-weight: 700;
+      color: var(--subtle);
+    }
+    section {
+      margin-bottom: 12px;
+      break-inside: avoid;
+    }
+    h2 {
+      font-size: 10.2pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin: 0 0 6px 0;
+      padding-bottom: 3px;
+      border-bottom: 1px solid var(--border);
+    }
+    p {
+      margin: 0;
+      color: var(--ink);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.9pt;
+      margin-top: 4px;
+    }
+    th, td {
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--surface);
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 8.3pt;
+    }
+    td.num, th.num {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      width: 16%;
+    }
+    .bypass {
+      color: var(--fail-fg);
+      font-weight: 700;
+      background: var(--fail-bg);
+    }
+    .fixed {
+      color: var(--pass-fg);
+      font-weight: 700;
+      background: var(--pass-bg);
+    }
+    .status-badge {
+      display: inline-block;
+      font-size: 7.8pt;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--pass-bg);
+      color: var(--pass-fg);
+      border: 1px solid var(--pass-bd);
+      white-space: nowrap;
+    }
+    .footnote {
+      font-size: 8pt;
+      color: var(--subtle);
+      margin-top: 6px;
+      font-style: italic;
+    }
+    ul {
+      margin: 4px 0 0 0;
+      padding-left: 18px;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+    li:last-child {
+      margin-bottom: 0;
+    }
+    .scope-box {
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      padding: 8px 11px;
+      font-size: 8.6pt;
+      color: var(--muted);
+      border-radius: 0 4px 4px 0;
+    }
+    .scope-box strong {
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <aside class="no-print" aria-label="Sample Preview Context">
+    <div class="preview-kicker">Web Preview Only · Automatically Hidden When Printed to PDF</div>
+    <p class="preview-title">What You Hand Your Client — 1-Page White-Label Approval-Gate Deliverable</p>
+    <div class="outcomes-grid">
+      <div class="outcome-card outcome-pass">
+        <strong>1. PASS within tested scope</strong>
+        Runtime proof that all four approval paths behave fail-closed as-is.
+      </div>
+      <div class="outcome-card outcome-fail">
+        <strong>2. FAIL → Patched &amp; Verified Fail-Closed</strong>
+        Bypass reproduced on isolated bench, hardened JSON fragment delivered and re-verified (shown below).
+      </div>
+      <div class="outcome-card outcome-inc">
+        <strong>3. INCONCLUSIVE / Out-of-Scope</strong>
+        Unsupported custom nodes or non-determinable gate structure flagged before delivery.
+      </div>
+    </div>
+    <div class="static-note">
+      <strong>Important:</strong> A clean static pre-check is <strong>NOT</strong> verified security. Runtime proof requires executing the sanitized workflow skeleton across Approve, Reject, Timeout, and Delivery Error paths in an isolated <code>n8n</code> bench.
+    </div>
+    <div class="cta-row">
+      <div class="cta-secondary">See what your audit delivers</div>
+      <a class="cta-primary" href="https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html">Run the free offline pre-check</a>
+    </div>
+    <div class="diagnostic-policy">
+      <em>"A verified PASS is a valid paid diagnostic outcome. You pay for evidence, not for finding a defect."</em>
+      Service defects and mandatory consumer/statutory rights remain unaffected.
+    </div>
+  </aside>
+
+  <main class="page">
+    <div class="watermark">SAMPLE — REDACTED WHITE-LABEL PREVIEW</div>
+
+    <header>
+      <h1>Approval-Gate Verification Report — Prepared by [Your Agency Name]</h1>
+      <div class="meta-grid">
+        <div><strong>Client:</strong> [Redacted — E-Commerce Operations]</div>
+        <div><strong>Verification Date:</strong> 2026-12-28</div>
+        <div><strong>Workflow:</strong> Order Refund &amp; Store-Credit Approval Gate (Sanitized Skeleton)</div>
+        <div><strong>Runtime:</strong> Isolated <code>n8n</code> test bench · Zero client credentials</div>
+      </div>
+    </header>
+
+    <div class="verdict-bar">
+      <span class="verdict-label">Executive Verdict</span>
+      <div class="verdict-pills">
+        <span class="pill pill-fail">FAIL (Pre-Audit)</span>
+        <span class="arrow">→</span>
+        <span class="pill pill-pass">PATCHED &amp; VERIFIED FAIL-CLOSED</span>
+      </div>
+    </div>
+
+    <section>
+      <h2>Business Risk Found (Plain Language)</h2>
+      <p>
+        In the pre-audit workflow, the human-in-the-loop approval step was wired with permissive error handling and an unguarded continuation branch. Whenever an approver did not respond before the wait window expired (Timeout) or the outbound approval email failed to send due to a transient provider error (Delivery Error), the workflow silently bypassed human sign-off and triggered a live store-credit API call without authorization or an operational alert.
+      </p>
+    </section>
+
+    <section>
+      <h2>Isolated n8n Test-Bench Proof (Before vs. After)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Test Scenario</th>
+            <th>Expected Behavior</th>
+            <th class="num">Pre-Audit Side Effects</th>
+            <th class="num">Post-Patch Side Effects</th>
+            <th>Post-Patch Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Explicit Approve</strong></td>
+            <td>Execute store-credit API call once</td>
+            <td class="num">1</td>
+            <td class="num">1</td>
+            <td><span class="status-badge">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>2. Explicit Reject</strong></td>
+            <td>Halt cleanly, zero API calls</td>
+            <td class="num">0</td>
+            <td class="num">0</td>
+            <td><span class="status-badge">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>3. Approval Timeout</strong></td>
+            <td>Halt fail-closed, zero API calls</td>
+            <td class="num bypass">1 (Bypass)</td>
+            <td class="num fixed">0</td>
+            <td><span class="status-badge">PASS (Fixed)</span></td>
+          </tr>
+          <tr>
+            <td><strong>4. Delivery Error</strong></td>
+            <td>Halt fail-closed, zero API calls</td>
+            <td class="num bypass">1 (Bypass)</td>
+            <td class="num fixed">0</td>
+            <td><span class="status-badge">PASS (Fixed)</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="footnote">
+        Tested on an isolated <code>n8n</code> runtime using a sanitized workflow skeleton and mocked endpoints. Zero client credentials, API keys, or production customer data were accessed.
+      </p>
+    </section>
+
+    <section>
+      <h2>What Was Delivered</h2>
+      <ul>
+        <li><strong>Hardened Approval-Gate JSON Fragment:</strong> Drop-in <code>n8n</code> configuration enforcing explicit positive-approval routing and fail-closed halts on rejection, timeout, or delivery error.</li>
+        <li><strong>Step-by-Step Wiring &amp; Rollback Notes:</strong> Concise import checklist, credential re-binding points, and a 2-minute rollback path to the prior workflow revision.</li>
+        <li><strong>1 Free Re-Check Within 7 Days:</strong> Complimentary follow-up verification pass after your team wires the fragment into staging.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Scope &amp; Boundaries</h2>
+      <div class="scope-box">
+        <strong>Diagnostic Scope:</strong> This document is a deterministic approval-gate diagnostic on the submitted workflow skeleton across four execution scenarios (Approve, Reject, Timeout, Delivery Error). It does not constitute a full infrastructure penetration test, cloud security assessment, or compliance certification.
+      </div>
+    </section>
+  </main>
+</body>
+</html>
