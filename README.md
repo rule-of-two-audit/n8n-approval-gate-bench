@@ -1,8 +1,33 @@
-# n8n Approval-Gate Test Bench (Offline, Real n8n + Mock SMTP)
+# n8n Approval-Gate Test Bench & 4-Channel Audit
 
-A zero-dependency Node.js test bench (`banco.mjs`) that runs **real, unmodified n8n** completely offline on `127.0.0.1` with a local mock SMTP server and a local HTTP sink to verify what actually passes downstream of an n8n `sendAndWait` (email) approval gate.
+A zero-dependency Node.js test bench (`banco.mjs`) that runs **real, unmodified n8n** completely offline on `127.0.0.1` with local mocks and an HTTP sink to verify what actually passes downstream of an n8n `sendAndWait` approval gate—paired with our **4-Channel Offline Approval-Gate Audit** for workflows with an existing Yes/No approval gate.
 
-> **Honest scope:** This is a **test run on real n8n with fake email** (`127.0.0.1`). It tests n8n's email `sendAndWait` node under real webhook execution. It does **not** cover Gmail, Slack, Telegram, or third-party mail clients, and it is not a general security certification.
+> **Honest scope:**
+> - **Paid Approval-Gate Audit (4 channels):** covers n8n workflows with an **existing `sendAndWait` / human-approval gate (binary Yes/No `approval` mode)** across **SMTP (`emailSend`), Gmail (`v2.2`), Telegram (`v1.2`), and Slack (`v2.7`)**, verified offline on real, unmodified `n8n 2.50.20` (`127.0.0.1`, loopback-only).
+> - **Open-source `banco.mjs` in this repository:** runs real n8n offline with a local mock SMTP server (`emailSend` `sendAndWait`).
+> - **Offline bench limits on Slack & Telegram:** the offline bench verifies the **exact JSON payload emitted by n8n** (Slack Block Kit link buttons on `chat.postMessage` and Telegram inline keyboard URL buttons on `sendMessage`) and executes the emitted `webhook-waiting` approval links (`approved=true` / `approved=false`, timeout carryover, delivery-error halt). It does **not** test live Slack/Telegram client rendering, Slack Interactivity callback POSTs, or live Telegram Bot API Markdown (`_`) rejections, and it is not a general security certification.
+
+## Quick Start: Free Tools & Paid 4-Channel Audit
+
+- **Free local sanitizer & static pre-check (runs in your browser, no signup):** [sanitizer.html](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html)
+- **Free synthetic sample audit report:** [sample-report.html](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sample-report.html)
+- **Free fail-closed starter template (MIT, for workflows without a gate yet):** [`templates/fail-closed-approval-gate.json`](templates/fail-closed-approval-gate.json)
+
+### Paid 4-Channel Approval-Gate Audit (Zero Live Access, 48h Turnaround)
+
+If your n8n workflow already has a **`sendAndWait` binary Yes/No approval gate** on **SMTP, Gmail, Telegram, or Slack** and you want offline bench verification + a minimal fix with **zero live access** and **zero remote assistance**:
+
+- **€99 Pilot (first 5 workflows, then €149):** reproducible offline bench proof page (approve / decline / timeout / delivery-error paths) + **copy-paste patch + canvas node-name mapping instructions** + 1 free re-check within 7 days (requires re-sending the sanitized skeleton).
+- **Agency / Freelancer White-Label Pack (€349, 5 workflows):** 5 workflows with **copy-paste patches + canvas node-name mapping instructions** and white-label offline bench proof pages formatted for client handover.
+- **Order via Gumroad:** [Book on Gumroad](https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit)
+
+### Scope & Explicit Out-of-Scope
+
+- **In-Scope:** n8n workflows with an **existing `sendAndWait` approval gate in binary Yes/No `approval` mode** on **SMTP (`emailSend`), Gmail (`v2.2`), Telegram (`v1.2`), or Slack (`v2.7`)**.
+- **Out-of-Scope (not covered by the paid audit):**
+  - **Workflows without an existing approval gate:** use the free MIT fail-closed starter template already in this repository ([`templates/fail-closed-approval-gate.json`](templates/fail-closed-approval-gate.json)) to add a gate yourself—we do not offer custom architecture consulting or greenfield gate installation.
+  - **`sendAndWait` nodes in free-text or custom form response mode** (where `data.approved` does not exist): outside the binary Yes/No timeout-carryover check.
+  - **Unsupported community, custom, or binary nodes** on the approval gate or protected external action.
 
 ## Why This Exists
 
@@ -95,7 +120,7 @@ Import **`templates/fail-closed-approval-gate.json`** directly into n8n as a sta
 - **Node.js `>= 24.0.0`** for `n8n 2.50.20` (declared by `n8n@2.50.20` `package.json` `engines.node`; verified on **Node `v24.24.0`**).
 - A local, unmodified installation of `n8n` in a directory (e.g., `/tmp/n8n-bench/node_modules/n8n/bin/n8n`).
 
-> **Why network isolation is required:** `banco.mjs` only binds and talks to `127.0.0.1` and refuses to run if external interfaces are present. However, `n8n` itself attempts outbound lookups on startup (e.g., `api.n8n.io`) even with telemetry disabled. Running inside `bwrap --unshare-net` guarantees zero outbound traffic.
+> **Why network isolation is required:** `banco.mjs` only binds and talks to `127.0.0.1` and refuses to run if external interfaces are present. However, `n8n` itself attempts outbound lookups on startup (e.g., `api.n8n.io`) even with telemetry disabled. Running inside `bwrap --unshare-net` enforces zero outbound traffic.
 
 ## How to Run Offline (`127.0.0.1`)
 
@@ -142,35 +167,19 @@ bwrap \
 - **Runtime:** ~3.5 minutes (includes real 60-second n8n wait timeouts).
 - **Loopback ports used:** `127.0.0.1:5678`, `5679` (n8n), `2525` (mock SMTP), `8099` (HTTP sink).
 - **Expected result on `n8n 2.50.20` (Node `v24.24.0`) and `1.123.112`:** `40/40` on Part 1 and `4/4` on Part 2.
-- **Output:** `/tmp/bench-out/esito.json`, `registro_pozzo.jsonl`, and `n8n.log`. No real credentials or external hosts are touched.
 
-## Fail-Closed Approval Gate JSON Patch & Offline Bench Verification
-
-If you run AI agents in n8n (without a gate yet, or with an existing approval gate you want verified) and want a **ready-to-import JSON patch + offline bench verification** with **zero live access** and **zero remote assistance**:
-
-- **€99 Pilot (first 5 workflows, then €149):** *Ready-to-import JSON patch + offline bench verification for your n8n AI-agent workflow (add a fail-closed approval gate, or audit & patch an existing gate).*
-  - **Deliverables within 48 hours:** reproducible offline bench proof page (approve / decline / timeout / error paths) + ready-to-import minimal JSON patch + 1 free re-check within 7 days (requires re-sending the sanitized skeleton).
-- **Agency / Freelancer White-Label Pack (€349, 5 workflows):** *5 workflows with ready-to-import JSON patches and white-label offline bench proof pages formatted for client handover.*
-- **Order via Gumroad:** [Book on Gumroad](https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit)
-
-### How to Submit Your Workflow
-
-1. Export your workflow JSON from n8n (`Workflow menu -> Download`).
-2. **Sanitize it locally first** using `sanitizer.html` (v1.1.6) in this repo (workflow analysis runs locally in your browser; external links open only when clicked; closed-vocabulary skeleton mode verifies 0 out-of-vocabulary items before download and removes all secrets, PII, business copy, prompts, code, notes, IDs, and node names). Note: because skeleton markers represent closed classes rather than literal verbs or product names, any case that cannot be determined from the skeleton alone is reported as inconclusive.
-3. Email the sanitized closed-vocabulary skeleton `.json` file(s) to **`joint.d642@mail.grokbot.com`** with subject:
-   `[n8n Gate] Order #<your Gumroad receipt/order ID>`
+## Privacy, Data Handling & Refund Policy
 
 ### Privacy & Data Handling
 
-- **Zero live access & zero remote assistance:** we never ask for n8n logins, API keys, OAuth tokens, production URLs, remote sessions, or customer PII.
 - **Closed-vocabulary skeleton only:** you run `sanitizer.html` locally in your browser before sending anything, so only the verified closed-vocabulary structural skeleton (node types, connections, gate parameters, and normalized conditions, plus closed control markers: disabled flag, HTTP method, operation class [reads / writes / sends], write-query flag, approval-reset flag, and a role marker for custom node types) leaves your machine.
 - **How we process your skeleton:** your submitted structural skeleton is analyzed using our offline n8n test bench and third-party AI models for independent cross-checking.
-- **Retention & deletion:** submitted files are used solely to produce your bench proof page and ready-to-import JSON patch and are **deleted upon delivery** (or immediately on request). Because we retain no copy after delivery, the optional 1 free re-check within 7 days requires you to re-send the sanitized skeleton.
+- **Retention & deletion:** submitted files are used solely to produce your bench proof page and **copy-paste patch + canvas node-name mapping instructions** and are **deleted upon delivery** (or immediately on request). Because we retain no copy after delivery, the optional 1 free re-check within 7 days requires you to re-send the sanitized skeleton.
 - **If a submission still contains live secrets:** we stop processing immediately, notify you to rotate the exposed secret, and ask for a sanitized skeleton re-export.
 
 ### Refund Policy
 
-- **Missed 48-hour SLA or out-of-scope file:** 100% refund before delivery if we cannot meet the 48-hour turnaround or if a single-workflow export uses unsupported custom/binary nodes outside our declared scope (for the 5-workflow Agency pack, we offer a free slot replacement with another workflow before work begins, or a pro-rata refund for that slot if you prefer not to replace it).
+- **Missed 48-hour SLA or out-of-scope file:** 100% refund before delivery if we cannot meet the 48-hour turnaround or if a single-workflow submission is outside our declared scope (no existing approval gate, free-text/custom-form `sendAndWait` mode, unsupported channel, or unsupported custom/community/binary nodes; for the 5-workflow Agency pack, we offer a free slot replacement with another in-scope workflow before work begins, or a pro-rata refund for that slot if you prefer not to replace it).
 - **Diagnostic nature / PASS verdicts (non-refundable):** Rule-of-Two Audit is a paid technical diagnostic service. A verified `PASS` report (no reproducible Rule-of-Two attack path or approval-gate wiring defect found) is a completed deliverable and is **not** refundable. Use the free offline `sanitizer.html` pre-check before ordering to see static findings at no cost.
 
 ## License
