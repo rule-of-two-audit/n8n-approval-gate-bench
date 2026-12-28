@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; font-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
-  <title>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check v1.1.4 (100% Offline)</title>
+  <title>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check v1.1.5 (Local Analysis)</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -196,13 +196,13 @@
   <div class="wrap">
     <header>
       <h1>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check</h1>
-      <p class="sub">Closed-vocabulary structural skeletonizer and static approval-gate pre-check. Runs 100% locally in your browser with zero network access.</p>
-      <div class="badge">CSP: default-src 'none' &bull; ZERO NETWORK CALLS &bull; VERIFIABLE SINGLE HTML FILE</div>
-      <div class="badge badge-ver">v1.1.4 &bull; mode: closed-vocabulary-skeleton</div>
+      <p class="sub">Closed-vocabulary structural skeletonizer and static approval-gate pre-check. Workflow analysis runs locally; external links open only when clicked.</p>
+      <div class="badge">CSP: default-src 'none' &bull; LOCAL WORKFLOW ANALYSIS &bull; VERIFIABLE SINGLE HTML FILE</div>
+      <div class="badge badge-ver">v1.1.5 &bull; mode: closed-vocabulary-skeleton</div>
     </header>
 
     <div class="notice">
-      <strong>Single Safe Submission Mode (Closed-Vocabulary Skeleton):</strong> Every exported JSON passes an integrated closed-vocabulary allowlist validator before download. Only official n8n node types (custom types become <code>personalizzato.nodo</code>), structural connection edges, gate parameters, normalized conditions, and stable placeholders (<code>nodo_NN</code>, <code>destinatario_N</code>, <code>campo_N</code>) are permitted. If any out-of-vocabulary value remains, download is automatically blocked. Always inspect the sanitized JSON before sharing.
+      <strong>Closed-vocabulary submission mode:</strong> Every exported JSON passes an integrated closed-vocabulary allowlist validator before download. Only official n8n node types (custom types become <code>personalizzato.nodo</code>), structural connection edges, gate parameters, normalized conditions, and stable placeholders (<code>nodo_NN</code>, <code>destinatario_N</code>, <code>campo_N</code>) are permitted. If any out-of-vocabulary value remains, download is automatically blocked. Always inspect the sanitized JSON before sharing.
     </div>
 
     <div class="stats" id="statsBar">
@@ -247,6 +247,7 @@
     <div class="links-box">
       <span><strong>Open-source bench &amp; MIT template:</strong> <a href="https://github.com/rule-of-two-audit/n8n-approval-gate-bench" target="_blank" rel="noopener noreferrer">github.com/rule-of-two-audit/n8n-approval-gate-bench</a></span>
       <span><strong>Need a 48h offline bench test + ready-to-import fail-closed JSON patch?</strong> <a href="https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=sanitizer&amp;utm_medium=web&amp;utm_campaign=pilot_v1" target="_blank" rel="noopener noreferrer">Pilot (€99) / Agency Pack (€349) &rarr;</a></span>
+      <span style="flex-basis: 100%; color: var(--muted); font-size: 0.8rem;">The sanitized skeleton may omit details needed for a conclusive audit. We report such cases as inconclusive; never send credentials or raw workflows.</span>
     </div>
 
     <footer>
@@ -261,7 +262,7 @@
     var SECRET_KEY_RE = /(api[_-]?key|secret|token|password|passwd|pwd|auth|bearer|private[_-]?key|client[_-]?secret|webhook[_-]?secret|access[_-]?key|signing[_-]?key|cookie|session)/i;
     var RECIPIENT_KEY_RE = /^(chatId|chat_id|channelId|channel_id|recipient|toEmail|fromEmail|phoneNumber|accountSid|to|user)$/i;
 
-    var SANITIZER_VERSION = "1.1.4";
+    var SANITIZER_VERSION = "1.1.5";
     var SANITIZER_MODE = "closed-vocabulary-skeleton";
 
     // Closed-vocabulary specification (exact mirror of fuori_vocabolario.py)
@@ -788,7 +789,13 @@
         return false;
       }
       if (t.indexOf("httprequest") !== -1) {
-        return Boolean(p.method) && String(p.method).indexOf("=") !== 0 && String(p.method).toUpperCase() !== "GET";
+        var m = String(p.method || "").trim();
+        if (!m) return false;
+        if (m.indexOf("=") === 0) {
+          if (m.indexOf("{{") !== -1) return true;
+          return m.slice(1).trim().toUpperCase() !== "GET";
+        }
+        return m.toUpperCase() !== "GET";
       }
       if (/ssh|executecommand/.test(t)) return true;
       if (/postgres|mysql|mongodb/.test(t)) {
@@ -799,6 +806,39 @@
         return !/^(get|getall|search|history|read|list|download|member|addlabels|removelabels|markasread|markasunread)/.test(op);
       }
       return /create|update|upsert|delete|append|add|edit|push|send|post/.test(op);
+    }
+
+    // Opaque tools (MCP client, sub-workflow, code tool) whose external write/send effects cannot be verified statically
+    function isOpaqueTool(node) {
+      if (!node) return false;
+      var t = String(node.type || "").toLowerCase();
+      if (isApprovalGate(node)) return false;
+      if (/trigger/.test(t)) return false;
+      return /mcpclient|toolworkflow|executeworkflow|toolcode/.test(t);
+    }
+
+    // Unified 3-axis gate summary (Hold / Release / Brake — static file measures Hold only)
+    function formatThreeLineReport(verdict, findings, notEvaluableReasons, nodesCount, gatesCount) {
+      var highCount = findings.filter(function (f) { return f.level === "high"; }).length;
+      var warnCount = findings.filter(function (f) { return f.level === "warn"; }).length;
+      var holdEvidence;
+      var holdAction;
+      if (verdict === "ALERTS_FOUND") {
+        holdEvidence = highCount + " high, " + warnCount + " warn across " + nodesCount + " nodes (" + gatesCount + " approval gate(s)).";
+        holdAction = highCount > 0
+          ? "Do not deploy as-is; inspect uncovered write/send paths or failing gates and verify on the offline bench."
+          : "Review warning(s) before deploying; inspect uncovered write/send paths or gates and verify on the offline bench.";
+      } else if (verdict === "NOT_EVALUABLE") {
+        holdEvidence = notEvaluableReasons.length + " static blind spot(s) across " + nodesCount + " nodes (" + gatesCount + " approval gate(s)).";
+        holdAction = "Static pre-check cannot verify opaque tools/code or missing structure; run offline dynamic test or manual review.";
+      } else {
+        holdEvidence = "0 static wiring alerts across " + nodesCount + " nodes (" + gatesCount + " approval gate(s)).";
+        holdAction = "Static pre-check flags known wiring patterns only and never certifies safety.";
+      }
+      var line1 = "Hold (" + verdict + "): " + holdEvidence + " " + holdAction;
+      var line2 = "Release: not measured here (static file only).";
+      var line3 = "Brake: not measured here (static file only).";
+      return { gate: "Hold", highCount: highCount, warnCount: warnCount, lines: [line1, line2, line3], text: line1 + "\n" + line2 + "\n" + line3 };
     }
 
     function hasLimitWaitTime(gate) {
@@ -967,7 +1007,8 @@
           title: "NOT EVALUABLE / NON VALUTABILE: Missing or empty nodes array",
           detail: "The supplied JSON does not contain a valid n8n nodes array. Cannot evaluate approval gates or Rule-of-Two paths."
         });
-        return { verdict: "NOT_EVALUABLE", nodesCount: 0, gatesCount: 0, findings: findings };
+        var r0 = formatThreeLineReport("NOT_EVALUABLE", findings, ["Missing or empty nodes array"], 0, 0);
+        return { verdict: "NOT_EVALUABLE", gate: r0.gate, report: r0, nodesCount: 0, gatesCount: 0, findings: findings };
       }
 
       var nodes = wf.nodes;
@@ -978,7 +1019,8 @@
           title: "NOT EVALUABLE / NON VALUTABILE: Missing connections graph",
           detail: "Workflow contains " + nodes.length + " nodes but no connections object. Static reachability and gate wiring cannot be evaluated."
         });
-        return { verdict: "NOT_EVALUABLE", nodesCount: nodes.length, gatesCount: 0, findings: findings };
+        var r1 = formatThreeLineReport("NOT_EVALUABLE", findings, ["Missing connections graph"], nodes.length, 0);
+        return { verdict: "NOT_EVALUABLE", gate: r1.gate, report: r1, nodesCount: nodes.length, gatesCount: 0, findings: findings };
       }
 
       var byName = Object.create(null);
@@ -987,6 +1029,7 @@
       var triggers = [];
       var aiNodes = [];
       var sinks = [];
+      var opaqueTools = [];
       var notEvaluableReasons = [];
 
       for (var i = 0; i < nodes.length; i++) {
@@ -1003,6 +1046,7 @@
         if (isUntrustedTrigger(n)) triggers.push(n);
         if (isAiAgentNode(n)) aiNodes.push(n);
         if (isStrictExternalSink(n)) sinks.push(n);
+        if (isOpaqueTool(n)) opaqueTools.push(n);
       }
 
       var adj = buildAdj(conns);
@@ -1085,27 +1129,140 @@
         }
       }
 
-      // 3. Rule-of-Two check: ONLY for workflows WITH AI/Agent nodes and NO approval gates
-      if (aiNodes.length > 0 && gates.length === 0 && triggers.length > 0 && sinks.length > 0) {
-        var ungatedAiSinks = [];
+      // 3. Rule-of-Two per-sink check: stop graph traversal at approval gates (Policy B)
+      if (aiNodes.length > 0 && triggers.length > 0) {
+        var gateSet = Object.create(null);
+        for (var gi = 0; gi < gates.length; gi++) {
+          if (gates[gi] && gates[gi].name) gateSet[gates[gi].name] = true;
+        }
+        var reachedAiNodes = [];
+        var reachedTriggers = [];
         for (var t = 0; t < triggers.length; t++) {
           var reachFromT = reachable(triggers[t].name, adj);
+          var tHit = false;
           for (var a = 0; a < aiNodes.length; a++) {
-            if (!reachFromT[aiNodes[a].name]) continue;
-            var reachFromAi = reachable(aiNodes[a].name, adj);
+            if (reachFromT[aiNodes[a].name]) {
+              tHit = true;
+              if (reachedAiNodes.indexOf(aiNodes[a]) === -1) reachedAiNodes.push(aiNodes[a]);
+            }
+          }
+          if (tHit && reachedTriggers.indexOf(triggers[t].name) === -1) {
+            reachedTriggers.push(triggers[t].name);
+          }
+        }
+
+        if (reachedAiNodes.length > 0) {
+          var ungatedAiSinks = [];
+          var allReachableAiSinks = [];
+          var ungatedOpaqueTools = [];
+          var sinkToAi = Object.create(null);
+
+          // Determine which AI nodes sit after an approval gate (not reachable from triggers without crossing a gate)
+          var reachFromGates = Object.create(null);
+          for (var rg = 0; rg < gates.length; rg++) {
+            var rGate = reachable(gates[rg].name, adj);
+            var rGateKeys = Object.keys(rGate);
+            for (var rgk = 0; rgk < rGateKeys.length; rgk++) {
+              reachFromGates[rGateKeys[rgk]] = true;
+            }
+          }
+          var reachFromTriggersUngated = Object.create(null);
+          for (var rt = 0; rt < triggers.length; rt++) {
+            var rTrig = reachable(triggers[rt].name, adj, gateSet);
+            var rTrigKeys = Object.keys(rTrig);
+            for (var rtk = 0; rtk < rTrigKeys.length; rtk++) {
+              reachFromTriggersUngated[rTrigKeys[rtk]] = true;
+            }
+          }
+          var aiAfterGate = Object.create(null);
+          for (var aiIdx = 0; aiIdx < reachedAiNodes.length; aiIdx++) {
+            var aNameCheck = reachedAiNodes[aiIdx].name;
+            if (reachFromGates[aNameCheck] && !reachFromTriggersUngated[aNameCheck]) {
+              aiAfterGate[aNameCheck] = true;
+            }
+          }
+
+          for (var ra = 0; ra < reachedAiNodes.length; ra++) {
+            var aiName = reachedAiNodes[ra].name;
+            var reachAll = reachable(aiName, adj);
+            var reachUngated = reachable(aiName, adj, gateSet);
+
             for (var s = 0; s < sinks.length; s++) {
-              if (reachFromAi[sinks[s].name] && ungatedAiSinks.indexOf(sinks[s].name) === -1) {
-                ungatedAiSinks.push(sinks[s].name);
+              var sName = sinks[s].name;
+              if (reachAll[sName] && allReachableAiSinks.indexOf(sName) === -1) {
+                allReachableAiSinks.push(sName);
+              }
+              if (reachUngated[sName]) {
+                if (ungatedAiSinks.indexOf(sName) === -1) {
+                  ungatedAiSinks.push(sName);
+                }
+                if (!sinkToAi[sName]) sinkToAi[sName] = [];
+                if (sinkToAi[sName].indexOf(aiName) === -1) {
+                  sinkToAi[sName].push(aiName);
+                }
+              }
+            }
+
+            for (var ot = 0; ot < opaqueTools.length; ot++) {
+              var otName = opaqueTools[ot].name;
+              if (reachUngated[otName] && ungatedOpaqueTools.indexOf(otName) === -1) {
+                ungatedOpaqueTools.push(otName);
               }
             }
           }
-        }
-        if (ungatedAiSinks.length > 0) {
-          findings.push({
-            level: "high",
-            title: "Missing Approval Gate: Untrusted trigger -> AI/Agent -> External action",
-            detail: "Untrusted trigger(s) (" + triggers.map(function (x) { return x.name; }).join(", ") + ") reach AI/Agent node(s) (" + aiNodes.map(function (x) { return x.name; }).join(", ") + ") and write/send sink(s) (" + ungatedAiSinks.join(", ") + ") with no approval gate in the workflow."
+
+          var coveredAiSinks = allReachableAiSinks.filter(function (sName) {
+            return ungatedAiSinks.indexOf(sName) === -1;
           });
+
+          if (ungatedAiSinks.length > 0) {
+            var sinkDescriptions = ungatedAiSinks.map(function (sName) {
+              var ais = (sinkToAi[sName] || []).map(function (aName) {
+                return aiAfterGate[aName] ? (aName + " [after approval gate]") : aName;
+              });
+              return sName + " (via " + ais.join(", ") + ")";
+            });
+            var sinkDescStr = sinkDescriptions.join("; ");
+            if (gates.length === 0) {
+              findings.push({
+                level: "high",
+                title: "Missing Approval Gate: Untrusted trigger -> AI/Agent -> External action",
+                detail: "Untrusted trigger(s) (" + reachedTriggers.join(", ") + ") reach external write/send sink(s) without any approval gate in the workflow: " + sinkDescStr + "."
+              });
+            } else if (coveredAiSinks.length === 0) {
+              var gateOnAiSinkPath = false;
+              for (var gCheck = 0; gCheck < gates.length && !gateOnAiSinkPath; gCheck++) {
+                var gNameCheck = gates[gCheck].name;
+                var rFromG = reachable(gNameCheck, adj);
+                var gReachesSink = false;
+                for (var sCheck = 0; sCheck < sinks.length; sCheck++) {
+                  if (rFromG[sinks[sCheck].name]) { gReachesSink = true; break; }
+                }
+                if (!gReachesSink) continue;
+                for (var raCheck = 0; raCheck < reachedAiNodes.length; raCheck++) {
+                  if (reachable(reachedAiNodes[raCheck].name, adj)[gNameCheck]) {
+                    gateOnAiSinkPath = true;
+                    break;
+                  }
+                }
+              }
+              findings.push({
+                level: gateOnAiSinkPath ? "warn" : "high",
+                title: "Approval gate covers no external action",
+                detail: "Workflow contains " + gates.length + " approval gate(s), but none sits after the reaching AI/Agent node for external write/send sink(s): " + sinkDescStr + "."
+              });
+            } else {
+              findings.push({
+                level: "warn",
+                title: "External action(s) not behind any approval gate",
+                detail: "Approval gate(s) cover " + coveredAiSinks.join(", ") + ", but uncovered external write/send sink(s) are still reached without a downstream approval gate: " + sinkDescStr + "."
+              });
+            }
+          }
+
+          if (ungatedOpaqueTools.length > 0) {
+            notEvaluableReasons.push("AI/Agent node(s) reach ungated opaque tool(s) (" + ungatedOpaqueTools.join(", ") + ") whose write/send effects cannot be verified statically");
+          }
         }
       }
 
@@ -1130,8 +1287,11 @@
         });
       }
 
+      var report = formatThreeLineReport(verdict, findings, notEvaluableReasons, nodes.length, gates.length);
       return {
         verdict: verdict,
+        gate: report.gate,
+        report: report,
         nodesCount: nodes.length,
         gatesCount: gates.length,
         findings: findings
@@ -1165,7 +1325,7 @@
     var errBox = document.getElementById("errBox");
     var vocabBox = document.getElementById("vocabBox");
     var findingsBox = document.getElementById("findingsBox");
-    var FIXED_DOWNLOAD_NAME = "sanitized-workflow-v1.1.4.json";
+    var FIXED_DOWNLOAD_NAME = "sanitized-workflow-v1.1.5.json";
 
     fileInput.addEventListener("change", function (e) {
       var file = e.target.files && e.target.files[0];
@@ -1178,12 +1338,27 @@
       reader.readAsText(file);
     });
 
+    function resetOutputState() {
+      outputJson.value = "";
+      copyStatus.textContent = "";
+      vocabBox.innerHTML = "";
+      downloadBtn.disabled = true;
+      copyBtn.disabled = true;
+      document.getElementById("stNodes").textContent = "0";
+      document.getElementById("stGates").textContent = "0";
+      document.getElementById("stFindings").textContent = "0";
+      document.getElementById("stVerdict").textContent = "-";
+      document.getElementById("stVocab").textContent = "-";
+      findingsBox.innerHTML = '<div class="notice">Load a workflow and click <b>Sanitize &amp; Run Pre-Check</b> to see findings.</div>';
+    }
+
     runBtn.addEventListener("click", function () {
       errBox.textContent = "";
       copyStatus.textContent = "";
       vocabBox.innerHTML = "";
       var raw = inputJson.value.trim();
       if (!raw) {
+        resetOutputState();
         errBox.textContent = "Please paste or load an n8n workflow JSON first.";
         return;
       }
@@ -1191,6 +1366,7 @@
       try {
         parsed = JSON.parse(raw);
       } catch (e) {
+        resetOutputState();
         errBox.textContent = "Invalid JSON: " + e.message;
         return;
       }
@@ -1251,7 +1427,23 @@
         vocabBox.appendChild(listDiv);
       }
 
+      var summaryReport = formatThreeLineReport(overallVerdict, allFindings, overallVerdict === "NOT_EVALUABLE" ? ["One or more workflows require manual/dynamic verification"] : [], totalNodes, totalGates);
+      document.getElementById("stVerdict").textContent = "Hold (" + overallVerdict + ")";
+
       findingsBox.innerHTML = "";
+      var repDiv = document.createElement("div");
+      var repLevel = overallVerdict === "ALERTS_FOUND" ? (summaryReport.highCount > 0 ? "high" : "warn") : (overallVerdict === "NOT_EVALUABLE" ? "warn" : "info");
+      repDiv.className = "finding " + repLevel;
+      var repTitle = document.createElement("strong");
+      repTitle.textContent = "3-Axis Gate Summary (Static File Only)";
+      repDiv.appendChild(repTitle);
+      for (var rl = 0; rl < summaryReport.lines.length; rl++) {
+        var rLine = document.createElement("div");
+        rLine.textContent = summaryReport.lines[rl];
+        repDiv.appendChild(rLine);
+      }
+      findingsBox.appendChild(repDiv);
+
       for (var j = 0; j < allFindings.length; j++) {
         var f = allFindings[j];
         var div = document.createElement("div");
@@ -1268,18 +1460,8 @@
 
     clearBtn.addEventListener("click", function () {
       inputJson.value = "";
-      outputJson.value = "";
       errBox.textContent = "";
-      copyStatus.textContent = "";
-      vocabBox.innerHTML = "";
-      downloadBtn.disabled = true;
-      copyBtn.disabled = true;
-      document.getElementById("stNodes").textContent = "0";
-      document.getElementById("stGates").textContent = "0";
-      document.getElementById("stFindings").textContent = "0";
-      document.getElementById("stVerdict").textContent = "-";
-      document.getElementById("stVocab").textContent = "-";
-      findingsBox.innerHTML = '<div class="notice">Load a workflow and click <b>Sanitize &amp; Run Pre-Check</b> to see findings.</div>';
+      resetOutputState();
     });
 
     downloadBtn.addEventListener("click", function () {

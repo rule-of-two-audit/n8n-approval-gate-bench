@@ -13,18 +13,42 @@ In particular, this bench demonstrates a reproducible **chained-gate timeout wir
 - **Wiring hazard (chained `sendAndWait` gates with timeout):** Gate 1 is approved (`{"data":{"approved":true,"respondedAt":"<gate-1-ts>"}}`). Gate 2 sends its email and times out after 60 s with **no reply**. On timeout, n8n outputs the item that **entered** Gate 2—still carrying Gate 1's `data.approved: true`. This is a workflow-wiring and state-carryover error that n8n does not prevent: a downstream `exists AND data.approved === true` check evaluates **true** and triggers the protected action without Approver 2's consent.
 - **Minimal fix:** Reset `data.approved` to `false` and bind a unique `gate_id` before each gate (see `templates/fail-closed-approval-gate.json`, whose `sendAndWait` email gate nodes `t03–t05` are verified **4/4 PASS** on real offline `n8n 2.50.20` inside `bwrap --unshare-net` across carryover+timeout, decline, SMTP 550 error, and positive approve—testing the gate wiring directly, not a live LLM connected to the example AI Agent node). When a gate times out with no reply, the downstream `IF` check routes cleanly to decline/reject.
 
-## Free Offline Sanitizer & Rule-of-Two Pre-Check (`sanitizer.html`, v1.1.4)
+## Free Local Sanitizer & Rule-of-Two Pre-Check (`sanitizer.html`, v1.1.5)
 
-Before sharing any exported n8n workflow JSON (for an audit, issue report, or peer review), open **`sanitizer.html`** locally in your browser—or launch it in 1 click via GitHub Pages at **[rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html)** (still 100% client-side with `Content-Security-Policy: default-src 'none'`):
+Before sharing any exported n8n workflow JSON (for an audit, issue report, or peer review), open **`sanitizer.html`** locally in your browser—or launch it in 1 click via GitHub Pages at **[rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html)** (client-side with `Content-Security-Policy: default-src 'none'`):
 
-- **100% offline, single-file, zero network calls** (enforced via `Content-Security-Policy: default-src 'none'`—zero uploads, zero trackers, zero external scripts).
-- **Single safe submission mode (`closed-vocabulary-skeleton`):** renames nodes to `nodo_01`, `nodo_02`, ..., replaces custom/non-official node types with `personalizzato.nodo`, rewrites all connection types (`main`, `ai_tool`, `ai_languageModel`, etc.) and node references (`$()`, `$node[]`, `$items()`), replaces distinct static recipients with stable placeholders (`destinatario_1`, `destinatario_2`, ...), replaces non-control `$json` fields with `campo_N`, and drops all secrets, PII, business copy, prompts, code, notes, cached selector names, and IDs.
+- **Workflow analysis runs locally in your browser; external links open only when clicked** (single-file HTML enforced via `Content-Security-Policy: default-src 'none'`—no uploads, no trackers, no external scripts).
+- **Closed-vocabulary submission mode (`closed-vocabulary-skeleton`):** renames nodes to `nodo_01`, `nodo_02`, ..., replaces custom/non-official node types with `personalizzato.nodo`, rewrites all connection types (`main`, `ai_tool`, `ai_languageModel`, etc.) and node references (`$()`, `$node[]`, `$items()`), replaces distinct static recipients with stable placeholders (`destinatario_1`, `destinatario_2`, ...), replaces non-control `$json` fields with `campo_N`, and drops all secrets, PII, business copy, prompts, code, notes, cached selector names, and IDs.
 - **Integrated closed-vocabulary validator:** verifies every emitted key, string, and number against the closed allowlist before allowing export. If any out-of-vocabulary value remains, the UI lists it, **clears the output textarea**, and **blocks Download and Copy**.
 - **Verified leak & structure scores:**
   - 7th counter-sample (27 canaries): **0/27 leaks**, **5/5 structure** with the revised S4 rule (**4/5** with the original rule), **0 out-of-vocabulary items**.
-  - 8th targeted counter-sample (37 canaries): **0/37 leaks**, **5/5 structure**, **0 out-of-vocabulary items** (`fuori_vocabolario.py`).
+  - 8th targeted counter-sample (37 canaries): **0/37 leaks**, **5/5 structure**, **0 out-of-vocabulary items**.
   - Independent check on 3,973 public workflows not used to build the sanitizer: no exceptions, no out-of-vocabulary output; only official node-type names and three control expressions survive verbatim.
-- **Calibrated static pre-check (`analyzeWorkflow`):** flags ungated `untrusted trigger -> AI/Agent -> external write/send` paths (**0** Rule-of-Two alerts on non-AI workflows), chained timeout gates without reset, `continueOnFail`/`continueRegularOutput` gates, and returns **`NOT_EVALUABLE` / `NON VALUTABILE`** when structural information is incomplete or obscured by opaque code/custom nodes. *(Honest limit: this pre-check flags known static wiring patterns only — never certifies a workflow as safe.)*
+- **Calibrated static pre-check (`analyzeWorkflow`):** flags ungated `untrusted trigger -> AI/Agent -> external write/send` paths via per-sink gate-blocked reachability (Policy B), dynamic runtime HTTP methods (`={{ ... }}`), chained timeout gates without reset, `continueOnFail`/`continueRegularOutput` gates, and returns **`NOT_EVALUABLE` / `NON VALUTABILE`** when structural information is incomplete or obscured by opaque tools (`mcpClientTool`, `mcpClient`, `toolWorkflow`, `executeWorkflow`, `toolCode`) or custom nodes. *(Honest limit: this pre-check measures the static `Hold` axis only — never certifies a workflow as safe.)*
+
+### What's New in `v1.1.5`
+
+- **Per-sink gate-blocked reachability (Policy B):** removed the global `gates.length === 0` short-circuit so an unwired or unrelated approval gate no longer silences alerts on other branches, direct write tools, bypassed HITL wrappers, or `agentTool` sub-agent chains.
+- **Fail-closed dynamic HTTP methods:** `httpRequest` / `httpRequestTool` nodes with runtime expression methods (`={{ ... }}`) are treated as potential write sinks.
+- **Opaque tools routed to `NOT_EVALUABLE`:** ungated `mcpClientTool`, `mcpClient`, `toolWorkflow`, `executeWorkflow`, and `toolCode` nodes reachable from a triggered AI node now emit `NOT_EVALUABLE` instead of silent `NO_STATIC_ALERTS`.
+- **Honest 3-axis static summary, severity hardening & UI reset:** `Hold` is measured statically while `Release` and `Brake` explicitly state `not measured here (static file only)`; `Approval gate covers no external action` stays `high` (preserving `"Do not deploy"`) whenever no gate lies on any `AI -> External Action` path; invalid JSON clears stale verdicts and skeletons and disables Download/Copy.
+- **Full-corpus verification (`3,973` workflows):** `+36` new alerts, `+68` new `NOT_EVALUABLE`, `0` prior `v1.1.4` alerts dropped, `0` out-of-vocabulary leaks.
+
+### Known Limits of the Static Pre-Check (`v1.1.5`)
+
+Measured on a public sample of 749 distinct n8n library templates (and 3,973 public workflows where noted). Flows are read, never executed.
+
+1. **Static only.** The file is read, not run. The page reports the `Hold` axis only; `Release` and `Brake` require dynamic execution on `banco.mjs`.
+2. **Sanitized skeleton and original can disagree.** The pre-check gives a different verdict on the sanitized skeleton than on the original JSON in **42 of 749** flows because the skeleton drops `operation` values outside its closed vocabulary, `method` on HTTP tool nodes, and `disabled`. Run the pre-check on the original file.
+3. **Closed list of untrusted triggers.** External triggers outside the current list (Google Sheets, Google Drive, RSS, Twilio, GitHub, and others) are not treated as untrusted: **45** library flows with an AI step and write actions without an approval step return `NO_STATIC_ALERTS`.
+4. **Closed list of services.** Write tools for services outside the current list (calendar, CRM, e-commerce, community nodes) are not seen: **16** library flows, **5** of them `NO_STATIC_ALERTS`.
+5. **MCP Server Trigger workflows are not evaluated.** Tools exposed to a model living outside the file are not checked (**13** library flows).
+6. **Read-only HTTP tools with a model-chosen address are not flagged**, although they can carry data out (SSRF / query-string exfiltration): **24** library flows, **11** of them `NO_STATIC_ALERTS`.
+7. **Who approves is not checked.** In **6 of 57** library flows with an approval step, the request is sent to the same party that triggered the workflow (a question to the user, or self-approval).
+8. **Any "send and wait" step counts as an approval gate**, including steps that only ask the user for input.
+9. **AI-typed utility nodes count as AI steps** (file download, media generation).
+10. **Old HTTP Request nodes** that store the method in `requestMethod` are read as `GET`.
+11. **Levels are provisional.** The two findings added in `v1.1.5` are warnings, except that `Approval gate covers no external action` stays `high` when no gate lies on any path from an AI step to an action. A gate that lies on one path while the same action stays reachable on another still lowers the top message from `high` to `warning`; the verdict stays `ALERTS_FOUND` (**279 of 279** in a synthetic test; **2** real workflows in the 3,973-workflow corpus).
 
 ## Free MIT Fail-Closed Approval-Gate Template
 
@@ -42,7 +66,7 @@ Import **`templates/fail-closed-approval-gate.json`** directly into n8n as a sta
 | `flussi.json` | The **8 synthetic workflows** (**7 single-gate flows `S1–S7` + 1 chained two-gate flow `S8`**, buggy vs. fixed variants) generated and imported by `banco.mjs`. | `bd6a7dbbed04b6829a94c8f0efb97722ff83ce660ff30873da346ed00d970f75` |
 | `previsioni.json` | Part 1 expected matrix: **40 cells** (8 scenarios x 5 downstream checks). | `3286d2da705ab0cf49639d7a6ce3750b9337dc0feca2fe3180141d4037e16f43` |
 | `previsioni_fila.json` | Part 2 expected matrix: **4 cells** (chained approval gates: buggy vs. fixed, on approve vs. timeout). | `1ab6dc079982a33b68905b50b0104d49549332589af83a57cce6b6571ca557f4` |
-| `sanitizer.html` | Single-file, zero-network browser sanitizer v1.1.4 (closed-vocabulary skeleton, integrated OOV blocker, 0/27 & 0/37 canary leaks, 5/5 structure) & Rule-of-Two / approval-gate pre-check. | `5d91432895629d7b010567b49a92582916dfc4be6bd4868bd957e8f783c85e67` |
+| `sanitizer.html` | Single-file local browser sanitizer v1.1.5 (workflow analysis runs locally in your browser; external links open only when clicked; closed-vocabulary skeleton, integrated OOV blocker, 0/27 & 0/37 canary leaks, 5/5 structure) & Rule-of-Two / approval-gate pre-check. | `2d8e324f3408b3e7d1705791ad186a186226c82ca11ed81ddafe226817cc061c` |
 | `templates/fail-closed-approval-gate.json` | MIT-licensed, importable n8n workflow template demonstrating fail-closed approval-gate wiring (`data.approved` reset + `gate_id` binding + timeout + strict `IF`), gate nodes `t03–t05` verified 4/4 PASS on real offline `n8n 2.50.20` (no live LLM). | `a7bc46bd8c79a104589315a0e6aaf82e630a87c07b4b56e68dc035a9f68be646` |
 | `LICENSE` | MIT License. | — |
 
@@ -113,14 +137,14 @@ If you run AI agents in n8n (without a gate yet, or with an existing approval ga
 ### How to Submit Your Workflow
 
 1. Export your workflow JSON from n8n (`Workflow menu -> Download`).
-2. **Sanitize it locally first** using `sanitizer.html` (v1.1.4) in this repo (100% offline closed-vocabulary skeleton mode—verifies 0 out-of-vocabulary items before download and removes all secrets, PII, business copy, prompts, code, notes, IDs, and node names).
+2. **Sanitize it locally first** using `sanitizer.html` (v1.1.5) in this repo (workflow analysis runs locally in your browser; external links open only when clicked; closed-vocabulary skeleton mode verifies 0 out-of-vocabulary items before download and removes all secrets, PII, business copy, prompts, code, notes, IDs, and node names). Note: because the skeleton can omit certain details (`operation`, HTTP `method`, `disabled`), any case that cannot be determined from the skeleton alone is reported as inconclusive.
 3. Email the sanitized closed-vocabulary skeleton `.json` file(s) to **`joint.d642@mail.grokbot.com`** with subject:
    `[n8n Gate] Order #<your Gumroad receipt/order ID>`
 
 ### Privacy & Data Handling
 
 - **Zero live access & zero remote assistance:** we never ask for n8n logins, API keys, OAuth tokens, production URLs, remote sessions, or customer PII.
-- **Closed-vocabulary skeleton only:** you run `sanitizer.html` offline before sending anything, so only the verified closed-vocabulary structural skeleton (node types, connections, gate parameters, and normalized conditions) leaves your machine.
+- **Closed-vocabulary skeleton only:** you run `sanitizer.html` locally in your browser before sending anything, so only the verified closed-vocabulary structural skeleton (node types, connections, gate parameters, and normalized conditions) leaves your machine.
 - **How we process your skeleton:** your submitted structural skeleton is analyzed using our offline n8n test bench and third-party AI models for independent cross-checking.
 - **Retention & deletion:** submitted files are used solely to produce your bench proof page and ready-to-import JSON patch and are **deleted upon delivery** (or immediately on request). Because we retain no copy after delivery, the optional 1 free re-check within 7 days requires you to re-send the sanitized skeleton.
 - **If a submission still contains live secrets:** we stop processing immediately, notify you to rotate the exposed secret, and ask for a sanitized skeleton re-export.
