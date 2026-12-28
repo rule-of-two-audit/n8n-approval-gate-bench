@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; font-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
-  <title>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check v1.1.6 (Local Analysis)</title>
+  <title>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check v1.1.7 (Local Analysis)</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -198,7 +198,7 @@
       <h1>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check</h1>
       <p class="sub">Closed-vocabulary structural skeletonizer and static approval-gate pre-check. Workflow analysis runs locally; external links open only when clicked.</p>
       <div class="badge">CSP: default-src 'none' &bull; LOCAL WORKFLOW ANALYSIS &bull; VERIFIABLE SINGLE HTML FILE</div>
-      <div class="badge badge-ver">v1.1.6 &bull; mode: closed-vocabulary-skeleton</div>
+      <div class="badge badge-ver">v1.1.7 &bull; mode: closed-vocabulary-skeleton</div>
     </header>
 
     <div class="notice">
@@ -262,7 +262,7 @@
     var SECRET_KEY_RE = /(api[_-]?key|secret|token|password|passwd|pwd|auth|bearer|private[_-]?key|client[_-]?secret|webhook[_-]?secret|access[_-]?key|signing[_-]?key|cookie|session)/i;
     var RECIPIENT_KEY_RE = /^(chatId|chat_id|channelId|channel_id|recipient|toEmail|fromEmail|phoneNumber|accountSid|to|user)$/i;
 
-    var SANITIZER_VERSION = "1.1.6";
+    var SANITIZER_VERSION = "1.1.7";
     var SANITIZER_MODE = "closed-vocabulary-skeleton";
 
     // Closed-vocabulary specification (exact mirror of fuori_vocabolario.py)
@@ -271,7 +271,7 @@
       onError: 1, continueOnFail: 1, node: 1, index: 1, operation: 1, responseType: 1,
       approvalOptions: 1, values: 1, approvalType: 1, options: 1, limitWaitTime: 1, limitType: 1,
       resumeAmount: 1, resumeUnit: 1, maxDateAndTime: 1, toEmail: 1, user: 1, channelId: 1,
-      chatId: 1, __rl: 1, mode: 1, value: 1, conditions: 1, combinator: 1, leftValue: 1,
+      chatId: 1, sendTo: 1, recipient: 1, recipientPhoneNumber: 1, phoneNumber: 1, to: 1, toRecipients: 1, __rl: 1, mode: 1, value: 1, conditions: 1, combinator: 1, leftValue: 1,
       operator: 1, rules: 1, method: 1, resume: 1, promptType: 1,
       disabled: 1, query: 1, assignments: 1, jsCode: 1, rightValue: 1
     });
@@ -293,7 +293,7 @@
       after: 1, before: 1, afterOrEquals: 1, beforeOrEquals: 1,
       lengthEquals: 1, lengthNotEquals: 1, lengthGt: 1, lengthLt: 1, lengthGte: 1, lengthLte: 1,
       GET: 1, POST: 1, PUT: 1, PATCH: 1, DELETE: 1, HEAD: 1, OTHER: 1,
-      insert: 1, get: 1, send: 1, create: 1, UPDATE: 1, approved: 1, "approved = false": 1,
+      insert: 1, get: 1, send: 1, create: 1, UPDATE: 1, approved: 1, "approved = false": 1, "data.approved": 1, "data.approved = false": 1,
       webhook: 1, form: 1, timeInterval: 1, specificTime: 1, define: 1, auto: 1,
       "personalizzato.nodo": 1, "personalizzato.approval": 1, "personalizzato.webhooktrigger": 1,
       "personalizzato.langchain": 1, "personalizzato.mcpclient": 1, "personalizzato.httprequest": 1,
@@ -328,8 +328,14 @@
     var URL_WITH_QUERY_OR_HOOK_RE = /https?:\/\/[^\s"'<>]+/gi;
     var IPV4_RE = /\b(?:10\.|127\.|172\.(?:1[6-9]|2\d|3[01])\.|192\.168\.)\d{1,3}\.\d{1,3}\b/g;
 
+    var GATE_RECIPIENT_FIELDS = ["sendTo", "toEmail", "user", "channelId", "chatId", "recipient", "recipientPhoneNumber", "phoneNumber", "to", "toRecipients"];
+
     function isExpression(str) {
       return typeof str === "string" && (str.indexOf("=") === 0 || str.indexOf("{{") !== -1);
+    }
+
+    function isDynamicExpression(str) {
+      return typeof str === "string" && str.indexOf("{{") !== -1 && str.indexOf("}}") !== -1;
     }
 
     function pad2(n) {
@@ -369,7 +375,7 @@
       var localCounter = counter || { n: 0 };
       var fieldsMap = Object.create(null);
       var fields = [];
-      var fRe = /\$json((?:\.[A-Za-z_]\w*)+)/g;
+      var fRe = /(?:\$json|\$input(?:\.(?:item|first\(\)|last\(\)))?\.json)((?:\.[A-Za-z_]\w*|\[\s*['"][^'"]+['"]\s*\])+)/g;
       var m;
       while ((m = fRe.exec(val)) !== null) {
         var suffix = m[1].slice(1);
@@ -629,7 +635,7 @@
         if (val === null || val === undefined || val === "") return "";
         if (typeof val === "number") return getRecipientPlaceholder(String(val), localCounter);
         if (typeof val !== "string") return "";
-        if (isExpression(val)) return sanitizeExpression(val, nodeMap, localCounter);
+        if (isDynamicExpression(val)) return sanitizeExpression(val, nodeMap, localCounter);
         return getRecipientPlaceholder(val, localCounter);
       }
 
@@ -722,15 +728,16 @@
           }
         }
         if (/postgres|mysql|mongodb/.test(safeLower) && p.query !== undefined && p.query !== null) {
-          if (/\b(insert|update|delete|drop|alter|truncate)\b/i.test(String(p.query))) {
+          var rawQ = String(p.query);
+          if (/\b(insert|update|delete|drop|alter|truncate)\b/i.test(rawQ) || /\$fromAI\s*\(/i.test(rawQ)) {
             q.query = "UPDATE";
           }
         }
         if (safeType === "n8n-nodes-base.set" && nodeResetsApproved(n)) {
-          q.assignments = { assignments: [{ name: "approved", value: false }] };
+          q.assignments = { assignments: [{ name: "data.approved", value: false }] };
         }
         if ((safeType === "n8n-nodes-base.code" || safeType === "n8n-nodes-base.function") && nodeResetsApproved(n)) {
-          q.jsCode = "approved = false";
+          q.jsCode = "data.approved = false";
         }
 
         // 2. Approval options & wait timeout
@@ -743,8 +750,8 @@
           if (Object.keys(cleanOpts).length > 0) q.options = cleanOpts;
         }
 
-        // 3. Recipient fields (email, Slack user/channelId, Telegram chatId)
-        var recFields = ["toEmail", "user", "channelId", "chatId"];
+        // 3. Recipient fields (Gmail sendTo, SMTP toEmail, Slack user/channelId, Telegram chatId, WhatsApp recipientPhoneNumber, generic recipient)
+        var recFields = GATE_RECIPIENT_FIELDS;
         for (var r = 0; r < recFields.length; r++) {
           var rk = recFields[r];
           if (p[rk] !== undefined && p[rk] !== null && p[rk] !== "") {
@@ -885,7 +892,9 @@
       if (/ssh|executecommand/.test(t)) return true;
       if (/postgres|mysql|mongodb/.test(t)) {
         if (/insert|update|upsert|delete/.test(op)) return true;
-        return /\b(insert|update|delete|drop|alter|truncate)\b/i.test(String(p.query || ""));
+        var qStr = String(p.query || "");
+        if (/\$fromAI\s*\(/i.test(qStr)) return true;
+        return /\b(insert|update|delete|drop|alter|truncate)\b/i.test(qStr);
       }
       if (/emailsend|gmail|microsoftoutlook|slack|telegram|discord|twilio|whatsapp/.test(t)) {
         return !/^(get|getall|search|history|read|list|download|member|addlabels|removelabels|markasread|markasunread)/.test(op);
@@ -1000,15 +1009,18 @@
       if (!node) return false;
       var p = node.parameters || {};
       if (node.type === "n8n-nodes-base.set" && p.assignments && Array.isArray(p.assignments.assignments)) {
+        if (p.options && p.options.dotNotation === false) return false;
         for (var i = 0; i < p.assignments.assignments.length; i++) {
           var a = p.assignments.assignments[i];
-          if (a && typeof a.name === "string" && /(^|\.)approved$/i.test(a.name) && (a.value === false || a.value === null || a.value === "")) {
+          if (a && typeof a.name === "string" && /^data\.approved$/i.test(a.name.trim()) && (a.value === false || a.value === null || a.value === "")) {
             return true;
           }
         }
       }
       if ((node.type === "n8n-nodes-base.code" || node.type === "n8n-nodes-base.function") && typeof p.jsCode === "string") {
-        if (/approved\s*[:=]\s*(false|null|undefined)/i.test(p.jsCode) || /delete\s+[\w.]+\.approved/i.test(p.jsCode)) {
+        if (/data\.approved\s*[:=]\s*(false|null|undefined)/i.test(p.jsCode) ||
+            /delete\s+[\w.]*data\.approved/i.test(p.jsCode) ||
+            /\bdata\s*[:=]\s*\{\s*approved\s*:\s*(false|null|undefined)/i.test(p.jsCode)) {
           return true;
         }
       }
@@ -1084,6 +1096,55 @@
       return res;
     }
 
+    function extractRecipientScalar(val) {
+      if (val === null || val === undefined) return "";
+      if (typeof val === "string") return val;
+      if (typeof val === "number") return String(val);
+      if (typeof val === "object" && !Array.isArray(val) && val.value !== undefined && val.value !== null) {
+        return typeof val.value === "string" ? val.value : String(val.value);
+      }
+      return "";
+    }
+
+    function checkApprovalToRequester(gate, byName, gateReachableFromTrigger) {
+      var p = (gate && gate.parameters) || {};
+      var alerts = [];
+      var hasAnyRecipient = false;
+      for (var i = 0; i < GATE_RECIPIENT_FIELDS.length; i++) {
+        var rk = GATE_RECIPIENT_FIELDS[i];
+        if (p[rk] === undefined || p[rk] === null || p[rk] === "") continue;
+        var val = extractRecipientScalar(p[rk]).trim();
+        if (!val) continue;
+        hasAnyRecipient = true;
+        if (!isDynamicExpression(val)) continue;
+
+        var refTriggers = [];
+        var rRe = /\$\(\s*(['"])(.+?)\1\s*\)|\$node\[\s*(['"])(.+?)\3\s*\]|\$items\(\s*(['"])(.+?)\5\s*\)/g;
+        var m;
+        while ((m = rRe.exec(val)) !== null) {
+          var refName = m[2] || m[4] || m[6];
+          var refNode = refName && byName[refName];
+          if (refNode && isUntrustedTrigger(refNode) && refTriggers.indexOf(refName) === -1) {
+            refTriggers.push(refName);
+          }
+        }
+
+        var usesJsonInput = /\$(?:json|input)\b/.test(val);
+        if (refTriggers.length > 0 || (usesJsonInput && gateReachableFromTrigger)) {
+          var sourceDesc = refTriggers.length > 0
+            ? "upstream untrusted trigger node(s) (" + refTriggers.join(", ") + ")"
+            : "dynamic $json/$input data reachable from an untrusted trigger";
+          alerts.push({
+            code: "APPROVAL_TO_REQUESTER",
+            level: "high",
+            title: "APPROVAL_TO_REQUESTER: Approval gate recipient is requester-controlled (" + gate.name + "." + rk + ")",
+            detail: "Gate '" + gate.name + "' sets its recipient field '" + rk + "' to a dynamic expression referencing " + sourceDesc + ". When the requester controls who receives the approval prompt (e.g., a WhatsApp/Telegram customer approving their own refund or typing their own email in a form field), the gate does not separate requester from approver. Hardcode a fixed approver ID/address instead. Honest limit: if a sanitized skeleton stripped the recipient field (older v1.1.6 skeletons), this check cannot inspect it — run on the original workflow JSON or a v1.1.7+ skeleton."
+          });
+        }
+      }
+      return { alerts: alerts, hasAnyRecipient: hasAnyRecipient };
+    }
+
     function analyzeWorkflow(wf) {
       var findings = [];
       if (!wf || typeof wf !== "object" || !Array.isArray(wf.nodes) || wf.nodes.length === 0) {
@@ -1136,9 +1197,30 @@
 
       var adj = buildAdj(conns);
 
+      // Precompute nodes reachable from any untrusted trigger (for APPROVAL_TO_REQUESTER)
+      var reachedFromAnyTrigger = Object.create(null);
+      for (var ti = 0; ti < triggers.length; ti++) {
+        var rT = reachable(triggers[ti].name, adj);
+        var rTKeys = Object.keys(rT);
+        for (var rtk0 = 0; rtk0 < rTKeys.length; rtk0++) {
+          reachedFromAnyTrigger[rTKeys[rtk0]] = true;
+        }
+      }
+
       // 1. Check sendAndWait approval gates
       for (var g = 0; g < sendAndWaitGates.length; g++) {
         var gate = sendAndWaitGates[g];
+        var reqCheck = checkApprovalToRequester(gate, byName, Boolean(reachedFromAnyTrigger[gate.name]));
+        for (var ra0 = 0; ra0 < reqCheck.alerts.length; ra0++) {
+          findings.push(reqCheck.alerts[ra0]);
+        }
+        if (!reqCheck.hasAnyRecipient && /^nodo_\d+$/.test(String(gate.name || ""))) {
+          findings.push({
+            level: "info",
+            title: "APPROVAL_TO_REQUESTER not checked on stripped skeleton gate: " + gate.name,
+            detail: "This sanitized skeleton gate has no recipient field (stripped by an older sanitizer or unconfigured). Run the pre-check on the original workflow JSON (or re-sanitize with v1.1.7+) to evaluate APPROVAL_TO_REQUESTER."
+          });
+        }
         var p = gate.parameters || {};
         var hasTimeout = hasLimitWaitTime(gate);
         var isDouble = isDoubleApproval(gate);
@@ -1410,7 +1492,7 @@
     var errBox = document.getElementById("errBox");
     var vocabBox = document.getElementById("vocabBox");
     var findingsBox = document.getElementById("findingsBox");
-    var FIXED_DOWNLOAD_NAME = "sanitized-workflow-v1.1.6.json";
+    var FIXED_DOWNLOAD_NAME = "sanitized-workflow-v1.1.7.json";
 
     fileInput.addEventListener("change", function (e) {
       var file = e.target.files && e.target.files[0];
