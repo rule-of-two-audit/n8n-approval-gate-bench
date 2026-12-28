@@ -33,6 +33,7 @@ Before sharing any exported n8n workflow JSON (for an audit, issue report, or pe
 - **Opaque tools routed to `NOT_EVALUABLE`:** ungated `mcpClientTool`, `mcpClient`, `toolWorkflow`, `executeWorkflow`, and `toolCode` nodes reachable from a triggered AI node now emit `NOT_EVALUABLE` instead of silent `NO_STATIC_ALERTS`.
 - **Honest 3-axis static summary, severity hardening & UI reset:** `Hold` is measured statically while `Release` and `Brake` explicitly state `not measured here (static file only)`; `Approval gate covers no external action` stays `high` (preserving `"Do not deploy"`) whenever no gate lies on any `AI -> External Action` path; invalid JSON clears stale verdicts and skeletons and disables Download/Copy.
 - **Full-corpus verification (`3,973` workflows):** `+36` new alerts, `+68` new `NOT_EVALUABLE`, `0` prior `v1.1.4` alerts dropped, `0` out-of-vocabulary leaks.
+- **Technical postmortem:** see [`docs/v1.1.5-four-approval-gate-bypasses.md`](docs/v1.1.5-four-approval-gate-bypasses.md) for the full write-up of the 4 bypasses, public/sealed exam results, methodological audit of the 29 new library alerts, and measured blind spots.
 
 ### Known Limits of the Static Pre-Check (`v1.1.5`)
 
@@ -49,6 +50,7 @@ Measured on a public sample of 749 distinct n8n library templates (and 3,973 pub
 9. **AI-typed utility nodes count as AI steps** (file download, media generation).
 10. **Old HTTP Request nodes** that store the method in `requestMethod` are read as `GET`.
 11. **Levels are provisional.** The two findings added in `v1.1.5` are warnings, except that `Approval gate covers no external action` stays `high` when no gate lies on any path from an AI step to an action. A gate that lies on one path while the same action stays reachable on another still lowers the top message from `high` to `warning`; the verdict stays `ALERTS_FOUND` (**279 of 279** in a synthetic test; **2** real workflows in the 3,973-workflow corpus).
+12. **Workflows with unmatched connection keys.** Across the 3,973-workflow offline corpus, **718** workflows have `connections` entries that name no node in the workflow (**714** return `NO_STATIC_ALERTS`, while **4** alert for other reasons; in the sampled cases we opened, those keys were node IDs rather than node names), so `v1.1.5` reads zero edges on them.
 
 ## Free MIT Fail-Closed Approval-Gate Template
 
