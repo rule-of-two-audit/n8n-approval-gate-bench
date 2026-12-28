@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; font-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
-  <title>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check v1.1.5 (Local Analysis)</title>
+  <title>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check v1.1.6 (Local Analysis)</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -198,11 +198,11 @@
       <h1>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check</h1>
       <p class="sub">Closed-vocabulary structural skeletonizer and static approval-gate pre-check. Workflow analysis runs locally; external links open only when clicked.</p>
       <div class="badge">CSP: default-src 'none' &bull; LOCAL WORKFLOW ANALYSIS &bull; VERIFIABLE SINGLE HTML FILE</div>
-      <div class="badge badge-ver">v1.1.5 &bull; mode: closed-vocabulary-skeleton</div>
+      <div class="badge badge-ver">v1.1.6 &bull; mode: closed-vocabulary-skeleton</div>
     </header>
 
     <div class="notice">
-      <strong>Closed-vocabulary submission mode:</strong> Every exported JSON passes an integrated closed-vocabulary allowlist validator before download. Only official n8n node types (custom types become <code>personalizzato.nodo</code>), structural connection edges, gate parameters, normalized conditions, and stable placeholders (<code>nodo_NN</code>, <code>destinatario_N</code>, <code>campo_N</code>) are permitted. If any out-of-vocabulary value remains, download is automatically blocked. Always inspect the sanitized JSON before sharing.
+      <strong>Closed-vocabulary submission mode:</strong> Every exported JSON passes an integrated closed-vocabulary allowlist validator before download. Only official n8n node types (custom types become one of ten <code>personalizzato.*</code> role markers), structural connection edges, gate parameters, normalized conditions, closed control markers (disabled flag, HTTP method, operation class, write-query flag, approval-reset flag), and stable placeholders (<code>nodo_NN</code>, <code>destinatario_N</code>, <code>campo_N</code>) are permitted. If any out-of-vocabulary value remains, download is automatically blocked. Always inspect the sanitized JSON before sharing.
     </div>
 
     <div class="stats" id="statsBar">
@@ -262,7 +262,7 @@
     var SECRET_KEY_RE = /(api[_-]?key|secret|token|password|passwd|pwd|auth|bearer|private[_-]?key|client[_-]?secret|webhook[_-]?secret|access[_-]?key|signing[_-]?key|cookie|session)/i;
     var RECIPIENT_KEY_RE = /^(chatId|chat_id|channelId|channel_id|recipient|toEmail|fromEmail|phoneNumber|accountSid|to|user)$/i;
 
-    var SANITIZER_VERSION = "1.1.5";
+    var SANITIZER_VERSION = "1.1.6";
     var SANITIZER_MODE = "closed-vocabulary-skeleton";
 
     // Closed-vocabulary specification (exact mirror of fuori_vocabolario.py)
@@ -272,7 +272,8 @@
       approvalOptions: 1, values: 1, approvalType: 1, options: 1, limitWaitTime: 1, limitType: 1,
       resumeAmount: 1, resumeUnit: 1, maxDateAndTime: 1, toEmail: 1, user: 1, channelId: 1,
       chatId: 1, __rl: 1, mode: 1, value: 1, conditions: 1, combinator: 1, leftValue: 1,
-      operator: 1, rules: 1, method: 1, resume: 1, promptType: 1
+      operator: 1, rules: 1, method: 1, resume: 1, promptType: 1,
+      disabled: 1, query: 1, assignments: 1, jsCode: 1, rightValue: 1
     });
 
     var VOCAB_ARCHI = Object.assign(Object.create(null), {
@@ -291,9 +292,13 @@
       empty: 1, notEmpty: 1, gt: 1, lt: 1, gte: 1, lte: 1, true: 1, false: 1,
       after: 1, before: 1, afterOrEquals: 1, beforeOrEquals: 1,
       lengthEquals: 1, lengthNotEquals: 1, lengthGt: 1, lengthLt: 1, lengthGte: 1, lengthLte: 1,
-      GET: 1, POST: 1, PUT: 1, PATCH: 1, DELETE: 1, HEAD: 1,
+      GET: 1, POST: 1, PUT: 1, PATCH: 1, DELETE: 1, HEAD: 1, OTHER: 1,
+      insert: 1, get: 1, send: 1, create: 1, UPDATE: 1, approved: 1, "approved = false": 1,
       webhook: 1, form: 1, timeInterval: 1, specificTime: 1, define: 1, auto: 1,
-      "personalizzato.nodo": 1, "": 1,
+      "personalizzato.nodo": 1, "personalizzato.approval": 1, "personalizzato.webhooktrigger": 1,
+      "personalizzato.langchain": 1, "personalizzato.mcpclient": 1, "personalizzato.httprequest": 1,
+      "personalizzato.executecommand": 1, "personalizzato.postgres": 1, "personalizzato.emailsend": 1,
+      "personalizzato.notion": 1, "": 1,
       main: 1, ai_tool: 1, ai_languageModel: 1, ai_memory: 1, ai_outputParser: 1,
       ai_embedding: 1, ai_document: 1, ai_textSplitter: 1, ai_vectorStore: 1,
       ai_retriever: 1, ai_agent: 1, ai_chain: 1, ai_reranker: 1
@@ -549,6 +554,9 @@
         if (typeof lwt.values.maxDateAndTime === "string" && ISO_DATA_RE.test(lwt.values.maxDateAndTime)) {
           v.maxDateAndTime = lwt.values.maxDateAndTime;
         }
+        var origActive = Boolean(lwt.values.resumeAmount || lwt.values.resumeUnit || lwt.values.maxDateAndTime || lwt.values.limitType);
+        var outActive = Boolean(v.resumeAmount || v.resumeUnit || v.maxDateAndTime || v.limitType);
+        if (origActive && !outActive) return true;
         if (Object.keys(v).length > 0) out.values = v;
       }
       return Object.keys(out).length > 0 ? out : undefined;
@@ -565,7 +573,20 @@
           var item = {};
           if (x && x.leftValue !== undefined) {
             var lvStr = String(x.leftValue);
-            item.leftValue = isExpression(lvStr) ? sanitizeExpression(lvStr, nodeMap, counter) : "";
+            var sanLv = isExpression(lvStr) ? sanitizeExpression(lvStr, nodeMap, counter) : "";
+            if (/approved/i.test(lvStr) && !/approved/i.test(sanLv)) {
+              if (sanLv === "" || sanLv === "={{ }}") {
+                sanLv = "={{ $json.approved }}";
+              } else if (sanLv.indexOf("={{ ") === 0) {
+                sanLv = "={{ $json.approved ; " + sanLv.slice(4);
+              } else {
+                sanLv = "={{ $json.approved }}";
+              }
+            }
+            item.leftValue = sanLv;
+          }
+          if (x && (x.rightValue === true || String(x.rightValue).toLowerCase() === "true")) {
+            item.rightValue = true;
           }
           if (x && x.operator && typeof x.operator === "object") {
             var op = {};
@@ -627,17 +648,53 @@
         return mapRecipientScalar(val);
       }
 
+      function classifyCustomNodeType(node) {
+        if (isApprovalGate(node)) {
+          var np = node.parameters || {};
+          if (np.operation === "sendAndWait" && !isApprovalGate({ type: node.type, parameters: { resume: np.resume } })) {
+            return "personalizzato.nodo";
+          }
+          return "personalizzato.approval";
+        }
+        if (isUntrustedTrigger(node)) return "personalizzato.webhooktrigger";
+        if (isAiAgentNode(node)) return "personalizzato.langchain";
+        if (isOpaqueTool(node)) return "personalizzato.mcpclient";
+        if (isStrictExternalSink(node)) {
+          var tl = String(node.type || "").toLowerCase();
+          if (tl.indexOf("httprequest") !== -1) return "personalizzato.httprequest";
+          if (/ssh|executecommand/.test(tl)) return "personalizzato.executecommand";
+          if (/postgres|mysql|mongodb/.test(tl)) return "personalizzato.postgres";
+          if (/emailsend|gmail|microsoftoutlook|slack|telegram|discord|twilio|whatsapp/.test(tl)) return "personalizzato.emailsend";
+          return "personalizzato.notion";
+        }
+        return "personalizzato.nodo";
+      }
+
       var outNodes = [];
       for (i = 0; i < nodes.length; i++) {
         var n = nodes[i] || {};
-        var p = n.parameters && typeof n.parameters === "object" ? n.parameters : {};
+        var hasParams = Boolean(n.parameters && typeof n.parameters === "object");
+        var p = hasParams ? n.parameters : {};
         var q = {};
         var rawType = typeof n.type === "string" ? n.type : "";
-        var safeType = TIPO_UFFICIALE_RE.test(rawType) ? rawType : "personalizzato.nodo";
+        var safeType = TIPO_UFFICIALE_RE.test(rawType) ? rawType : classifyCustomNodeType(n);
+        var safeLower = safeType.toLowerCase();
 
-        // 1. Whitelisted structural parameter keys & values only
-        if (typeof p.operation === "string" && VOCAB_VALORI[p.operation] === 1) {
-          q.operation = p.operation;
+        // 1. Whitelisted & canonical closed-vocabulary structural parameters
+        if (p.operation !== undefined && p.operation !== null) {
+          var opStr = String(p.operation);
+          var opLow = opStr.toLowerCase();
+          if (opStr === "sendAndWait") {
+            q.operation = "sendAndWait";
+          } else if (/postgres|mysql|mongodb/.test(safeLower)) {
+            if (/insert|update|upsert|delete/.test(opLow)) q.operation = "insert";
+          } else if (/emailsend|gmail|microsoftoutlook|slack|telegram|discord|twilio|whatsapp/.test(safeLower)) {
+            if (opLow.length > 0) {
+              q.operation = /^(get|getall|search|history|read|list|download|member|addlabels|removelabels|markasread|markasunread)/.test(opLow) ? "get" : "send";
+            }
+          } else if (/airtable|hubspot|salesforce|stripe|github|gitlab|jira|linear|notion|googlesheets|googledrive|s3/.test(safeLower)) {
+            if (/create|update|upsert|delete|append|add|edit|push|send|post/.test(opLow)) q.operation = "create";
+          }
         }
         if (typeof p.responseType === "string" && VOCAB_VALORI[p.responseType] === 1) {
           q.responseType = p.responseType;
@@ -648,9 +705,32 @@
         if (typeof p.promptType === "string" && VOCAB_VALORI[p.promptType] === 1) {
           q.promptType = p.promptType;
         }
-        if (safeType === "n8n-nodes-base.httpRequest" && typeof p.method === "string") {
-          var upperM = p.method.toUpperCase();
-          if (VOCAB_VALORI[upperM] === 1) q.method = upperM;
+        if (safeLower.indexOf("httprequest") !== -1 && p.method !== undefined && p.method !== null) {
+          var mStr = String(p.method).trim();
+          if (mStr.length > 0) {
+            if (mStr.indexOf("=") === 0) {
+              if (mStr.indexOf("{{") !== -1) {
+                q.method = "={{ }}";
+              } else {
+                var innerM = mStr.slice(1).trim().toUpperCase();
+                q.method = (innerM.length > 0 && VOCAB_VALORI[innerM] === 1) ? innerM : "OTHER";
+              }
+            } else {
+              var upperM = mStr.toUpperCase();
+              q.method = VOCAB_VALORI[upperM] === 1 ? upperM : "OTHER";
+            }
+          }
+        }
+        if (/postgres|mysql|mongodb/.test(safeLower) && p.query !== undefined && p.query !== null) {
+          if (/\b(insert|update|delete|drop|alter|truncate)\b/i.test(String(p.query))) {
+            q.query = "UPDATE";
+          }
+        }
+        if (safeType === "n8n-nodes-base.set" && nodeResetsApproved(n)) {
+          q.assignments = { assignments: [{ name: "approved", value: false }] };
+        }
+        if ((safeType === "n8n-nodes-base.code" || safeType === "n8n-nodes-base.function") && nodeResetsApproved(n)) {
+          q.jsCode = "approved = false";
         }
 
         // 2. Approval options & wait timeout
@@ -687,15 +767,20 @@
 
         var outNode = {
           name: nodeMap[n.name] || ("nodo_" + pad2(i + 1)),
-          type: safeType,
-          parameters: q
+          type: safeType
         };
+        if (hasParams) {
+          outNode.parameters = q;
+        }
         if (typeof n.typeVersion === "number" && isFinite(n.typeVersion)) {
           outNode.typeVersion = n.typeVersion;
         }
         if (Array.isArray(n.position) && n.position.length === 2 &&
             typeof n.position[0] === "number" && typeof n.position[1] === "number") {
           outNode.position = [n.position[0], n.position[1]];
+        }
+        if (typeof n.disabled === "boolean") {
+          outNode.disabled = n.disabled;
         }
         if (typeof n.onError === "string" && VOCAB_VALORI[n.onError] === 1) {
           outNode.onError = n.onError;
@@ -1325,7 +1410,7 @@
     var errBox = document.getElementById("errBox");
     var vocabBox = document.getElementById("vocabBox");
     var findingsBox = document.getElementById("findingsBox");
-    var FIXED_DOWNLOAD_NAME = "sanitized-workflow-v1.1.5.json";
+    var FIXED_DOWNLOAD_NAME = "sanitized-workflow-v1.1.6.json";
 
     fileInput.addEventListener("change", function (e) {
       var file = e.target.files && e.target.files[0];
