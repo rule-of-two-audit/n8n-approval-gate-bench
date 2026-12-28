@@ -168,8 +168,8 @@ If you run AI agents in n8n (without a gate yet, or with an existing approval ga
 
 ### Refund Policy
 
-- **Missed 48-hour SLA or out-of-scope file:** full 100% refund before delivery if we cannot meet the 48-hour turnaround or if your export uses unsupported custom/binary nodes outside our declared scope.
-- **Existing-gate audit with no reproducible defect:** if you submit an existing approval gate for audit and our static Rule-of-Two analysis + offline bench find no reproducible Rule-of-Two attack path or approval-gate wiring defect, you receive the full documented verification report and a 100% refund on request.
+- **Missed 48-hour SLA or out-of-scope file:** 100% refund before delivery if we cannot meet the 48-hour turnaround or if a single-workflow export uses unsupported custom/binary nodes outside our declared scope (for the 5-workflow Agency pack, we offer a free slot replacement with another workflow before work begins, or a pro-rata refund for that slot if you prefer not to replace it).
+- **Diagnostic nature / PASS verdicts (non-refundable):** Rule-of-Two Audit is a paid technical diagnostic service. A verified `PASS` report (no reproducible Rule-of-Two attack path or approval-gate wiring defect found) is a completed deliverable and is **not** refundable. Use the free offline `sanitizer.html` pre-check before ordering to see static findings at no cost.
 
 ## License
 
