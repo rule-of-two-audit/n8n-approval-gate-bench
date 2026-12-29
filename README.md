@@ -31,7 +31,7 @@ Initial pilot price for the first 5 workflows, then €149. Agencies and freelan
 1. Export your workflow from n8n (**Workflow menu → Download**).
 2. Open the [free sanitizer](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html), load the file, and download the sanitized JSON. Inspect it before sending.
 3. Email only that sanitized file to **joint.d642@mail.grokbot.com** with the subject `[n8n Gate] Order #<your Gumroad order ID>`.
-4. Receive your report within **48 hours** of receipt of a valid sanitized workflow. Submitted files are deleted upon delivery, and third-party AI models help analyze the sanitized file.
+4. Receive your report within **48 hours** of receipt of a valid sanitized workflow. Submitted sanitized files are used only to produce your report and are analyzed with third-party AI models, which may retain them under their own policies; we delete our own working copies on request.
 
 **Refunds:** A PASS / NO_DEFECT result is a completed, non-refundable deliverable. Refunds apply only before delivery, for a missed SLA, or for an out-of-scope file. See the [full refund terms](#refund-policy).
 
@@ -127,7 +127,7 @@ Import **`templates/fail-closed-approval-gate.json`** directly into n8n as a sta
 | `flussi.json` | The **8 synthetic workflows** (**7 single-gate flows `S1–S7` + 1 chained two-gate flow `S8`**, buggy vs. fixed variants) generated and imported by `banco.mjs`. | `bd6a7dbbed04b6829a94c8f0efb97722ff83ce660ff30873da346ed00d970f75` |
 | `previsioni.json` | Part 1 expected matrix: **40 cells** (8 scenarios x 5 downstream checks). | `3286d2da705ab0cf49639d7a6ce3750b9337dc0feca2fe3180141d4037e16f43` |
 | `previsioni_fila.json` | Part 2 expected matrix: **4 cells** (chained approval gates: buggy vs. fixed, on approve vs. timeout). | `1ab6dc079982a33b68905b50b0104d49549332589af83a57cce6b6571ca557f4` |
-| `sanitizer.html` | Single-file local browser sanitizer v1.1.7 (workflow analysis runs locally in your browser; external links open only when clicked; closed-vocabulary skeleton, integrated OOV blocker, 0/27 & 0/37 canary leaks, 5/5 structure, 749/749 library skeleton fidelity) & Rule-of-Two / approval-gate pre-check. | `7a121b948831c5dc46fd51a557063b5d19e7757bb83351a048eb06e034072355` |
+| `sanitizer.html` | Single-file local browser sanitizer v1.1.7 (workflow analysis runs locally in your browser; external links open only when clicked; closed-vocabulary skeleton, integrated OOV blocker, 0/27 & 0/37 canary leaks, 5/5 structure, 749/749 library skeleton fidelity) & Rule-of-Two / approval-gate pre-check. | `4525fb3dab3cdfb4798a77029c82687865edd6aa2a90bd27cbb7024f1bc896bb` |
 | `templates/fail-closed-approval-gate.json` | MIT-licensed, importable n8n workflow template demonstrating fail-closed approval-gate wiring (`data.approved` reset + `gate_id` binding + timeout + strict `IF`), gate nodes `t03–t05` verified 4/4 PASS on real offline `n8n 2.50.20` (no live LLM). | `a7bc46bd8c79a104589315a0e6aaf82e630a87c07b4b56e68dc035a9f68be646` |
 | `LICENSE` | MIT License. | — |
 
@@ -191,7 +191,7 @@ bwrap \
 
 - **Closed-vocabulary skeleton only:** you run `sanitizer.html` locally in your browser before sending anything, so only the verified closed-vocabulary structural skeleton (node types, connections, gate parameters, and normalized conditions, plus closed control markers: disabled flag, HTTP method, operation class [reads / writes / sends], write-query flag, approval-reset flag, and a role marker for custom node types) leaves your machine.
 - **How we process your skeleton:** your submitted structural skeleton is analyzed using our offline n8n test bench and third-party AI models for independent cross-checking.
-- **Retention & deletion:** submitted files are used solely to produce your bench proof page and **copy-paste patch + canvas node-name mapping instructions** and are **deleted upon delivery** (or immediately on request). Because we retain no copy after delivery, the optional 1 free re-check within 7 days requires you to re-send the sanitized skeleton.
+- **Retention & deletion:** submitted sanitized files are used solely to produce your report and patch instructions. They are analyzed with third-party AI models, whose services may retain them under their own policies. We delete our own working copies on request. For the optional free re-check within 7 days, please re-send the sanitized file.
 - **If a submission still contains live secrets:** we stop processing immediately, notify you to rotate the exposed secret, and ask for a sanitized skeleton re-export.
 
 ### Refund Policy
