@@ -35,7 +35,7 @@ Initial pilot price for the first 5 workflows, then €149. Agencies and freelan
 3. Email only that sanitized file to **joint.d642@mail.grokbot.com** with the subject `[n8n Gate] Order #<your Gumroad order ID>`.
 4. Receive your report within **48 hours** of receipt of a valid sanitized workflow. Submitted sanitized files are used only to produce your report and are analyzed with third-party AI models, which may retain them under their own policies; we delete our own working copies on request.
 
-**Refunds:** A PASS / NO_DEFECT result is a completed, non-refundable deliverable. A missed SLA or an out-of-scope file is fixed first (late delivery or a workflow swap), and a documented factual error gets a free redo; we refund only if that fails. See the [full refund terms](#refund-policy).
+**Refunds:** A PASS / NO_DEFECT result is a completed, non-refundable deliverable. We fix problems first: a late delivery as fast as possible, an out-of-scope file with a workflow swap, a documented factual error with a free redo. See the [full refund terms](#refund-policy) for when we refund.
 
 ### Scope & Explicit Out-of-Scope
 
@@ -199,11 +199,13 @@ bwrap \
 ### Refund Policy
 
 - **PASS / NO_DEFECT:** A PASS / NO_DEFECT result is a completed, non-refundable deliverable. You are paying for the diagnostic report, which records what was checked and what was found.
-- **Work starts on receipt:** we begin as soon as we receive a valid sanitized workflow; once the service has been performed, the right of withdrawal no longer applies. There are no change-of-mind refunds.
-- **Missed 48-hour SLA:** we deliver as soon as possible first; if you still want a refund after delivery, you get one.
-- **Out-of-scope file:** we first help you swap in an in-scope workflow (no existing approval gate, free-text or custom-form responses, unsupported channel, or unsupported custom, community, or binary nodes are out of scope); if no in-scope workflow is available, we refund. For the 5-workflow Agency pack, this applies per slot (pro-rata).
-- **Documented factual error:** if a delivered report is shown to be factually wrong, we redo it free within 7 days; if the redo also fails, we refund.
-- **Contact:** reply to your Gumroad receipt.
+- **Work starts on receipt:** Work starts as soon as we receive your sanitized workflow. By submitting it, you request immediate performance and acknowledge that the right of withdrawal ends once the service has been fully performed.
+- **Missed 48-hour SLA:** If we miss the 48-hour delivery period (measured from receipt of a valid sanitized workflow), we first deliver as fast as possible; if you still prefer, you receive a refund.
+- **Out-of-scope file:** If your file turns out to be out of scope (no existing approval gate, free-text or custom-form responses, unsupported channel, or unsupported custom, community, or binary nodes), we first offer to swap it for an in-scope workflow; if that is not possible, you receive a refund. For the 5-workflow Agency pack, this applies per slot (pro-rata).
+- **Documented factual error:** For a documented factual error in the report, we redo the affected part free of charge within 7 days. If the redo also fails, you receive a refund.
+- **No verified report:** If we cannot produce a verified report for your order, you receive a refund.
+- **Change of mind:** No change-of-mind refunds.
+- **Contact:** reply to your Gumroad receipt with your order ID.
 - Mandatory consumer and statutory rights remain unaffected.
 
 ## Start With Your Most Important Workflow
