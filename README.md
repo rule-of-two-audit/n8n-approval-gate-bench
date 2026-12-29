@@ -1,12 +1,14 @@
-# n8n Security Audit for AI Agents & Human Approvals
+# n8n Human-Approval Audit for AI Agent Workflows
 
-Could an email, webhook, or chat message push your n8n AI agent to send data or change something without a human saying yes? **Rule-of-Two Audit checks your workflow for prompt-injection exposure and weaknesses in human approval gates before you deploy it or hand it to a client.**
+Could an email, webhook, or chat message push your n8n AI agent to send data or change something without a human saying yes? **The free check points to where that may happen in your workflow. The €99 audit goes deep on one thing: your human-approval step, run on a real offline n8n bench to see what happens when a request is approved, declined, left to expire, or cannot be delivered.**
 
 1. **[Run the free workflow check](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html)** — no signup. It runs in your browser and shows where the risks are, including actions that may run without human approval.
 2. **[See a synthetic sample report](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sample-report.html)** — free preview of what you receive.
-3. **[Get your €99 pre-check audit →](https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=readme&utm_medium=web&utm_campaign=pilot_v1)** — one workflow, a written report, delivery within **48 hours**. No n8n login or API keys needed.
+3. **[Get your €99 approval-gate audit →](https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=readme&utm_medium=web&utm_campaign=pilot_v1)** — one workflow, a written report, delivery within **48 hours**. No n8n login or API keys needed.
 
 > **Scope of the paid audit:** your workflow needs an existing Yes/No human-approval step on **SMTP, Gmail, Telegram, or Slack**. If there is no approval step yet, see [scope details](#scope--explicit-out-of-scope). The open-source test bench in this repository is documented [below](#prerequisites).
+>
+> **What the €99 audit does not do:** it does not connect your LLM and does not send attack prompts to your agent, so it cannot tell you whether a message can talk your agent into an action. It tests the approval step that is meant to stop that action. It works from your sanitized file: if the file leaves out a detail we need, we report the result as inconclusive. It is not a general security certification.
 
 ## Quick Start: Free Tools & Paid 4-Channel Audit
 
@@ -18,7 +20,7 @@ The **free check** shows where risks may be and prepares a sanitized copy of you
 
 **Start with one workflow for €99.**
 
-**€99 — Single-workflow pre-check audit**
+**€99 — Single-workflow approval-gate audit**
 - A written audit report on your workflow's approval behavior: approval, decline, timeout, and delivery error.
 - If a problem is found: a patch and instructions for applying it to your workflow.
 - **1 free re-check within 7 days** (requires re-sending your sanitized file).
@@ -203,7 +205,7 @@ bwrap \
 
 ## Start With Your Most Important Workflow
 
-Pick the workflow that sends messages, moves data, or changes records for you or a client. **[Get the €99 pre-check audit →](https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=readme&utm_medium=web&utm_campaign=pilot_v1)** · [View the synthetic sample report](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sample-report.html) · Not affiliated with n8n.
+Pick the workflow that sends messages, moves data, or changes records for you or a client. **[Get the €99 approval-gate audit →](https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=readme&utm_medium=web&utm_campaign=pilot_v1)** · [View the synthetic sample report](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sample-report.html) · Not affiliated with n8n.
 
 ## License
 
