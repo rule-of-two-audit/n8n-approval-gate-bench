@@ -8,7 +8,7 @@ Could an email, webhook, or chat message push your n8n AI agent to send data or 
 
 > **Scope of the paid audit:** your workflow needs an existing Yes/No human-approval step on **SMTP, Gmail, Telegram, or Slack**. If there is no approval step yet, see [scope details](#scope--explicit-out-of-scope). The open-source test bench in this repository is documented [below](#prerequisites).
 >
-> **What the €99 audit does not do:** it does not connect your LLM and does not send attack prompts to your agent, so it cannot tell you whether a message can talk your agent into an action. It tests the approval step that is meant to stop that action. It works from your sanitized file: if the file leaves out a detail we need, we report the result as inconclusive. It is not a general security certification.
+> **What the €99 audit does not do:** it does not connect your LLM and does not send attack prompts to your agent, so it cannot tell you whether a message can talk your agent into an action. It tests the approval step that is meant to stop that action. It works from your sanitized file: if the file leaves out a detail we need, we report the result as inconclusive. The report can therefore be partial or inconclusive, and such a report is a completed deliverable. It is not a general security certification.
 
 ## Quick Start: Free Tools & Paid 4-Channel Audit
 
@@ -35,7 +35,7 @@ Initial pilot price for the first 5 workflows, then €149. Agencies and freelan
 3. Email only that sanitized file to **joint.d642@mail.grokbot.com** with the subject `[n8n Gate] Order #<your Gumroad order ID>`.
 4. Receive your report within **48 hours** of receipt of a valid sanitized workflow. Submitted sanitized files are used only to produce your report and are analyzed with third-party AI models, which may retain them under their own policies; we delete our own working copies on request.
 
-**Refunds:** A PASS / NO_DEFECT result is a completed, non-refundable deliverable. We fix problems first: a late delivery as fast as possible, an out-of-scope file with a workflow swap, a documented factual error with a free redo. See the [full refund terms](#refund-policy) for when we refund.
+**Delivery terms:** The audit covers only the declared scope: the human-approval step of an eligible n8n workflow. A report can be partial or inconclusive. A partial or inconclusive report is a completed deliverable. If the full report is not ready within 48 hours, we deliver a partial report and send the remaining part afterwards. See the [full delivery terms](#delivery-terms).
 
 ### Scope & Explicit Out-of-Scope
 
@@ -129,7 +129,7 @@ Import **`templates/fail-closed-approval-gate.json`** directly into n8n as a sta
 | `flussi.json` | The **8 synthetic workflows** (**7 single-gate flows `S1–S7` + 1 chained two-gate flow `S8`**, buggy vs. fixed variants) generated and imported by `banco.mjs`. | `bd6a7dbbed04b6829a94c8f0efb97722ff83ce660ff30873da346ed00d970f75` |
 | `previsioni.json` | Part 1 expected matrix: **40 cells** (8 scenarios x 5 downstream checks). | `3286d2da705ab0cf49639d7a6ce3750b9337dc0feca2fe3180141d4037e16f43` |
 | `previsioni_fila.json` | Part 2 expected matrix: **4 cells** (chained approval gates: buggy vs. fixed, on approve vs. timeout). | `1ab6dc079982a33b68905b50b0104d49549332589af83a57cce6b6571ca557f4` |
-| `sanitizer.html` | Single-file local browser sanitizer v1.1.7 (workflow analysis runs locally in your browser; external links open only when clicked; closed-vocabulary skeleton, integrated OOV blocker, 0/27 & 0/37 canary leaks, 5/5 structure, 749/749 library skeleton fidelity) & Rule-of-Two / approval-gate pre-check. | `4525fb3dab3cdfb4798a77029c82687865edd6aa2a90bd27cbb7024f1bc896bb` |
+| `sanitizer.html` | Single-file local browser sanitizer v1.1.7 (workflow analysis runs locally in your browser; external links open only when clicked; closed-vocabulary skeleton, integrated OOV blocker, 0/27 & 0/37 canary leaks, 5/5 structure, 749/749 library skeleton fidelity) & Rule-of-Two / approval-gate pre-check. | `a8ec6c336cdb87ba466dc86e44cc0a99a9170c22183bda6ea69bce61415f3c31` |
 | `templates/fail-closed-approval-gate.json` | MIT-licensed, importable n8n workflow template demonstrating fail-closed approval-gate wiring (`data.approved` reset + `gate_id` binding + timeout + strict `IF`), gate nodes `t03–t05` verified 4/4 PASS on real offline `n8n 2.50.20` (no live LLM). | `a7bc46bd8c79a104589315a0e6aaf82e630a87c07b4b56e68dc035a9f68be646` |
 | `LICENSE` | MIT License. | — |
 
@@ -187,7 +187,7 @@ bwrap \
 - **Loopback ports used:** `127.0.0.1:5678`, `5679` (n8n), `2525` (mock SMTP), `8099` (HTTP sink).
 - **Expected result on `n8n 2.50.20` (Node `v24.24.0`) and `1.123.112`:** `40/40` on Part 1 and `4/4` on Part 2.
 
-## Privacy, Data Handling & Refund Policy
+## Privacy, Data Handling & Delivery Terms
 
 ### Privacy & Data Handling
 
@@ -196,15 +196,13 @@ bwrap \
 - **Retention & deletion:** submitted sanitized files are used solely to produce your report and patch instructions. They are analyzed with third-party AI models, whose services may retain them under their own policies. We delete our own working copies on request. For the optional free re-check within 7 days, please re-send the sanitized file.
 - **If a submission still contains live secrets:** we stop processing immediately, notify you to rotate the exposed secret, and ask for a sanitized skeleton re-export.
 
-### Refund Policy
+### Delivery terms
 
-- **PASS / NO_DEFECT:** A PASS / NO_DEFECT result is a completed, non-refundable deliverable. You are paying for the diagnostic report, which records what was checked and what was found.
+- **What you receive:** The audit covers only the declared scope: the human-approval step of an eligible n8n workflow. A report can be partial or inconclusive. A partial or inconclusive report is a completed deliverable. A PASS / NO_DEFECT result is also a completed deliverable. You are paying for a diagnostic report that records what was checked and what was found.
 - **Work starts on receipt:** Work starts as soon as we receive your sanitized workflow. By submitting it, you request immediate performance and acknowledge that the right of withdrawal ends once the service has been fully performed.
-- **Missed 48-hour SLA:** If we miss the 48-hour delivery period (measured from receipt of a valid sanitized workflow), we first deliver as fast as possible; if you still prefer, you receive a refund.
-- **Out-of-scope file:** If your file turns out to be out of scope (no existing approval gate, free-text or custom-form responses, unsupported channel, or unsupported custom, community, or binary nodes), we first offer to swap it for an in-scope workflow; if that is not possible, you receive a refund. For the 5-workflow Agency pack, this applies per slot (pro-rata).
-- **Documented factual error:** For a documented factual error in the report, we redo the affected part free of charge within 7 days. If the redo also fails, you receive a refund.
-- **No verified report:** If we cannot produce a verified report for your order, you receive a refund.
-- **Change of mind:** No change-of-mind refunds.
+- **Delivery within 48 hours:** We deliver within 48 hours of receiving a valid sanitized workflow. If the full report is not ready by then, we deliver a partial report and send the remaining part afterwards. If delivery is delayed or the report is incomplete, we deliver the report or the remaining part as soon as possible.
+- **Out-of-scope file:** If your file is out of scope (no existing approval gate, free-text or custom-form responses, unsupported channel, or unsupported custom, community, or binary nodes), send a sanitized in-scope workflow to replace it. For the 5-workflow pack, this applies to each workflow separately.
+- **Documented factual error:** If you document a factual error in the report, we correct it free of charge within 7 days.
 - **Contact:** reply to your Gumroad receipt with your order ID.
 - Mandatory consumer and statutory rights remain unaffected.
 
