@@ -1,56 +1,34 @@
 # n8n Human-Approval Audit for AI Agent Workflows
 
-Could an email, webhook, or chat message push your n8n AI agent to send data or change something without a human saying yes? **The free check points to where that may happen in your workflow. The €99 audit covers up to three eligible Yes/No approval steps in one n8n workflow (Gmail, SMTP, Telegram or Slack). It uses a real offline n8n bench to see what happens when a request is approved, declined, left to expire, or cannot be delivered. Slack steps that use "Capture Who Responded" are not covered yet.**
+Could an email, webhook, or chat message push your n8n AI agent to send data or change something without a human saying yes? **The free check points to where that may happen in your workflow. It flags potential risks; it is not a runtime test of your workflow.** **Paid audits are not open for orders yet.**
 
 1. **[Run the free workflow check](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html)** — no signup. It runs in your browser and shows where risks may be, including actions that may run without human approval.
-2. **[See a synthetic sample report](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sample-report.html)** — free preview of what you receive.
-3. **[Get your €99 approval-gate audit →](https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=readme&utm_medium=web&utm_campaign=pilot_v1)** — one workflow. Report within 48 hours of receiving a valid sanitized workflow. If part of it is not ready, you get what is ready and the rest follows. No n8n login or API keys needed.
+2. **[See a synthetic sample report](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sample-report.html)** — a synthetic example, not a customer engagement.
 
-> **Scope of the paid audit:** your workflow needs an existing Yes/No human-approval step on **SMTP, Gmail, Telegram, or Slack**. Each workflow can include up to three eligible Yes/No approval steps. More than three? Ask in the scope check. Slack steps that use "Capture Who Responded" are not covered yet. Tests run on n8n 2.50.20. If there is no approval step yet, see [scope details](#scope--explicit-out-of-scope). The open-source test bench in this repository is documented [below](#prerequisites).
->
-> **What the €99 audit does not do:** it does not connect your LLM and does not send attack prompts to your agent, so it cannot tell you whether a message can talk your agent into an action. It tests the eligible approval steps that are meant to stop that action. It works from your sanitized file: if the file leaves out a detail we need, we report the result as inconclusive. The report can therefore be partial or inconclusive. Report within 48 hours of receiving a valid sanitized workflow. If part of it is not ready, you get what is ready and the rest follows. It is not a general security certification.
+> **Paid audits are not open for orders yet.** The free browser-based workflow check is available now, with no signup. Tests run on n8n 2.50.20. The open-source test bench in this repository is documented [below](#prerequisites).
 
-## Quick Start: Free Tools & Paid 4-Channel Audit
+## Quick Start: Free Tools
 
-The **free check** shows where risks may be and prepares a sanitized copy of your workflow that removes secrets and private content. The **paid audit** examines your specific workflow and tells you what happens when an approval is given, declined, expires, or cannot be delivered.
+The **free check** shows where risks may be and prepares a stripped-down copy of your workflow for you to review before sharing. **Paid audits are not open for orders yet.**
 
 - **Free fail-closed starter template (MIT, for workflows without a gate yet):** [`templates/fail-closed-approval-gate.json`](templates/fail-closed-approval-gate.json)
 
-### Paid 4-Channel Approval-Gate Audit (Zero Live Access, 48h Turnaround)
+### Paid Approval-Gate Audit
 
-**Start with one workflow for €99.**
-
-**€99 — Single-workflow approval-gate audit**
-
-**€99 covers up to three eligible Yes/No approval steps in one workflow.**
-
-- A written audit report on your workflow's approval behavior: approval, decline, timeout, and delivery error.
-- A patch and instructions for applying it to your workflow, where applicable.
-- **1 free re-check within 7 days** (requires re-sending your sanitized file).
-
-Agencies and freelancers with several client workflows can choose the **€349 white-label pack (5 workflows)**, with reports prepared for client handover. Each workflow can include up to three eligible Yes/No approval steps. One workflow at a time; each report within 48 hours of its file.
-
-**[Order the €99 audit on Gumroad →](https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=readme&utm_medium=web&utm_campaign=pilot_v1)** · Choose **Pilot — Single Workflow** (€99) on Gumroad.
-
-**Already ordered?**
-1. Export your workflow from n8n (**Workflow menu → Download**).
-2. Open the [free sanitizer](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html), load the file, and download the sanitized JSON. Inspect it before sending.
-3. Email only that sanitized file to **hello@ruleoftwoaudit.com** with the subject `[n8n Gate] Order #<your Gumroad order ID>`. Inspect the sanitized copy before sharing. Never send credentials. Tell us your n8n version and which Slack step has "Capture Who Responded" on, if any.
-4. Report within 48 hours of receiving a valid sanitized workflow. If part of it is not ready, you get what is ready and the rest follows. We use what you send us only for your scope check, report and patch instructions. What you send us (the sanitized file and your answers) is analyzed with third-party AI models, which may retain it under their own policies; we delete our own working copies on request.
-
-**Delivery terms:** The audit covers only the declared scope: up to three existing Yes/No human-approval steps on Gmail, SMTP, Telegram or Slack in one eligible n8n workflow. Slack steps that use "Capture Who Responded" are not covered yet. Tests run on n8n 2.50.20. A report can be partial or inconclusive. Report within 48 hours of receiving a valid sanitized workflow. If part of it is not ready, you get what is ready and the rest follows. See the [full delivery terms](#delivery-terms).
+Paid audits are not open yet; to hear when they open, watch [Releases on GitHub](https://github.com/rule-of-two-audit/n8n-approval-gate-bench/releases) or follow [@ruleoftwoaudit](https://x.com/ruleoftwoaudit) on X. The free browser-based workflow check and the synthetic sample report are available.
 
 ### Scope & Explicit Out-of-Scope
 
 - **In-Scope:** n8n workflows with an **existing `sendAndWait` approval gate in binary Yes/No `approval` mode** on **SMTP (`emailSend`), Gmail (`v2.2`), Telegram (`v1.2`), or Slack (`v2.7`)**.
-- **Out-of-Scope (not covered by the paid audit):**
+- **Out-of-Scope (not covered yet):**
   - **Workflows without an existing approval gate:** use the free MIT fail-closed starter template already in this repository ([`templates/fail-closed-approval-gate.json`](templates/fail-closed-approval-gate.json)) to add a gate yourself.
-  - Need another channel, node, or type of check? Email **hello@ruleoftwoaudit.com** before buying. Tell us what you need and we will tell you whether we can build or provide that check, and let you know when it is available.
+  - Need another channel, node, or type of check? Describe what you need in a [public GitHub issue](https://github.com/rule-of-two-audit/n8n-approval-gate-bench/issues/new). Issues are public: do not post workflows, credentials, secrets, or personal data. We will look at whether we can build or provide that check and will follow up when it becomes available.
   - **`sendAndWait` nodes in free-text or custom form response mode** (where `data.approved` does not exist): outside the binary Yes/No timeout-carryover check.
   - **Unsupported community, custom, or binary nodes** on the approval gate or protected external action.
   - **Slack steps that use "Capture Who Responded":** not covered yet.
+  - **Telegram steps that use "Approve Within Chat":** not covered yet.
 
-This audit covers the declared workflow scope and is not a general security certification. Tests run on n8n 2.50.20. It does not test how Gmail, Outlook, Slack or Telegram display the approval request.
+This audit covers the declared workflow scope and is not a general security certification. Tests run on n8n 2.50.20. Results have not been verified on n8n 3. It does not test how Gmail, Outlook, Slack or Telegram display the approval request.
 
 ## Why This Exists
 
@@ -65,7 +43,7 @@ In particular, this bench demonstrates a reproducible **chained-gate timeout wir
 
 Before sharing any exported n8n workflow JSON (for an audit, issue report, or peer review), open **`sanitizer.html`** locally in your browser—or launch it in 1 click via GitHub Pages at **[rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html)** (client-side with `Content-Security-Policy: default-src 'none'`):
 
-Found a warning, or still unsure? The free check shows where risks may be; it does not clear a workflow as safe. **[View the synthetic sample report](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sample-report.html)** or **[order the €99 audit →](https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=readme&utm_medium=web&utm_campaign=pilot_v1)**.
+Found a warning, or still unsure? The free check shows where risks may be; it does not clear a workflow as safe. **[View the synthetic sample report](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sample-report.html)**. **Paid audits are not open for orders yet.**
 
 - **Workflow analysis runs locally in your browser; external links open only when clicked** (single-file HTML enforced via `Content-Security-Policy: default-src 'none'`—no uploads, no trackers, no external scripts).
 - **Closed-vocabulary submission mode (`closed-vocabulary-skeleton`):** renames nodes to `nodo_01`, `nodo_02`, ..., maps custom/non-official node types to one of ten closed `personalizzato.*` role markers (`approval`, `webhooktrigger`, `langchain`, `mcpclient`, `httprequest`, `executecommand`, `postgres`, `emailsend`, `notion`, `nodo` — reflecting the pre-check role, not the product name), preserves closed control markers (`disabled` flag, HTTP `method`, closed `operation` class, write-query marker `query: "UPDATE"`, and `Set`/`Code` approval-reset markers), rewrites all connection types (`main`, `ai_tool`, `ai_languageModel`, etc.) and node references (`$()`, `$node[]`, `$items()`), replaces distinct static recipients with stable placeholders (`destinatario_1`, `destinatario_2`, ...), replaces non-control `$json` fields with `campo_N`, and drops all secrets, PII, business copy, prompts, code, notes, cached selector names, and IDs.
@@ -133,7 +111,7 @@ Import **`templates/fail-closed-approval-gate.json`** directly into n8n as a sta
 | `flussi.json` | The **8 synthetic workflows** (**7 single-gate flows `S1–S7` + 1 chained two-gate flow `S8`**, buggy vs. fixed variants) generated and imported by `banco.mjs`. | `bd6a7dbbed04b6829a94c8f0efb97722ff83ce660ff30873da346ed00d970f75` |
 | `previsioni.json` | Part 1 expected matrix: **40 cells** (8 scenarios x 5 downstream checks). | `3286d2da705ab0cf49639d7a6ce3750b9337dc0feca2fe3180141d4037e16f43` |
 | `previsioni_fila.json` | Part 2 expected matrix: **4 cells** (chained approval gates: buggy vs. fixed, on approve vs. timeout). | `1ab6dc079982a33b68905b50b0104d49549332589af83a57cce6b6571ca557f4` |
-| `sanitizer.html` | Single-file local browser sanitizer v1.1.7 (workflow analysis runs locally in your browser; external links open only when clicked; closed-vocabulary skeleton, integrated OOV blocker, 0/27 & 0/37 canary leaks, 5/5 structure, 749/749 library skeleton fidelity) & Rule-of-Two / approval-gate pre-check. | `a4bd2e732bdade1aeec950a44dcc30d4cc2715f0f4be8285d51893e9f86d5e55` |
+| `sanitizer.html` | Single-file local browser sanitizer v1.1.7. Workflow analysis runs locally in your browser; external links open only when clicked. Creates a stripped-down copy for review before sharing and shows where risks may be. | `bfd77daf0c10abe040d586bd0a0663259f5191253ec20dbf4c36bff7af07c500` |
 | `templates/fail-closed-approval-gate.json` | MIT-licensed, importable n8n workflow template demonstrating fail-closed approval-gate wiring (`data.approved` reset + `gate_id` binding + timeout + strict `IF`), gate nodes `t03–t05` verified 4/4 PASS on real offline `n8n 2.50.20` (no live LLM). | `a7bc46bd8c79a104589315a0e6aaf82e630a87c07b4b56e68dc035a9f68be646` |
 | `LICENSE` | MIT License. | — |
 
@@ -191,29 +169,19 @@ bwrap \
 - **Loopback ports used:** `127.0.0.1:5678`, `5679` (n8n), `2525` (mock SMTP), `8099` (HTTP sink).
 - **Expected result on `n8n 2.50.20` (Node `v24.24.0`) and `1.123.112`:** `40/40` on Part 1 and `4/4` on Part 2.
 
-## Privacy, Data Handling & Delivery Terms
+## Privacy & Data Handling
 
-### Privacy & Data Handling
+- **The free check runs in your browser:** workflow analysis runs locally in your browser; external links open only when clicked. The free check does not upload your workflow.
+- **Inspect before sharing:** inspect the sanitized copy before sharing it; keep the original and never send credentials.
+- **Paid audits are not open for orders yet.** We are not asking you to send us a workflow file.
 
-- **Closed-vocabulary skeleton only:** you run `sanitizer.html` locally in your browser before sending anything, so only the verified closed-vocabulary structural skeleton (node types, connections, gate parameters, and normalized conditions, plus closed control markers: disabled flag, HTTP method, operation class [reads / writes / sends], write-query flag, approval-reset flag, and a role marker for custom node types) leaves your machine.
-- **How we process your skeleton:** your submitted structural skeleton is analyzed using our offline n8n test bench and third-party AI models for independent cross-checking.
-- **Retention & deletion:** We use what you send us only for your scope check, report and patch instructions. What you send us (the sanitized file and your answers) is analyzed with third-party AI models, which may retain it under their own policies; we delete our own working copies on request. For the optional free re-check within 7 days, please re-send the sanitized file.
-- **If a submission still contains live secrets:** we stop processing immediately, notify you to rotate the exposed secret, and ask for a sanitized skeleton re-export.
+## Delivery terms
 
-### Delivery terms
-
-- **What you receive:** The audit covers only the declared scope: up to three existing Yes/No human-approval steps on Gmail, SMTP, Telegram or Slack in one eligible n8n workflow. Slack steps that use "Capture Who Responded" are not covered yet. A report can be partial or inconclusive. Report within 48 hours of receiving a valid sanitized workflow. If part of it is not ready, you get what is ready and the rest follows. A PASS / NO_DEFECT result is a completed deliverable. You are paying for a diagnostic report that records what was checked and what was found.
-- **Work starts on receipt:** Work starts as soon as we receive your sanitized workflow. By submitting it, you request immediate performance and acknowledge that the right of withdrawal ends once the service has been fully performed.
-- **Delivery within 48 hours:** Report within 48 hours of receiving a valid sanitized workflow. If part of it is not ready, you get what is ready and the rest follows. If no part of the report is ready by then, we send you a status update instead, with the date you can expect it.
-- **Agency / freelancer pack:** One workflow at a time; each report within 48 hours of its file.
-- **Out-of-scope file:** If your submitted workflow falls outside our stated audit scope (for example, it has no eligible approval step, or more than three eligible approval steps), you may submit an in-scope sanitized workflow as a replacement. A workflow that also contains steps we do not cover yet, such as Slack steps using “Capture Who Responded”, stays in scope for its eligible steps; the report does not cover the others. For the 5-workflow pack, this applies to each workflow separately. The 48-hour period starts when we receive a valid in-scope sanitized workflow.
-- **Documented factual error:** If you document a factual error in the report, we correct it free of charge within 7 days.
-- **Contact:** reply to your Gumroad receipt with your order ID.
-- Mandatory consumer and statutory rights remain unaffected.
+Paid audits are not open for orders yet. The free browser-based workflow check is available now, with no signup.
 
 ## Start With Your Most Important Workflow
 
-Pick the workflow that sends messages, moves data, or changes records for you or a client. **[Get the €99 approval-gate audit →](https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=readme&utm_medium=web&utm_campaign=pilot_v1)** · [View the synthetic sample report](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sample-report.html) · Not affiliated with n8n.
+Pick the workflow that sends messages, moves data, or changes records for you or a client, and start with the free check. **Paid audits are not open for orders yet.** **[Run the free workflow check](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html)** · [View the synthetic sample report](https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sample-report.html) · Not affiliated with n8n.
 
 ## License
 

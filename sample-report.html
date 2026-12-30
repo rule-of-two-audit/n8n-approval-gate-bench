@@ -326,6 +326,10 @@
     .scope-box strong {
       color: var(--ink);
     }
+    @media screen and (max-width: 680px) {
+      table { display: block; max-width: 100%; overflow-x: auto; }
+      .page { padding: 20px 12px; }
+    }
   </style>
 </head>
 <body>
@@ -348,16 +352,14 @@
     </div>
     <div class="static-note">
       <strong>Synthetic Example:</strong> All scenario counts and findings shown below come from an internal synthetic bench test run, not from a real engagement.<br />
-      <strong>Important:</strong> A clean static pre-check is <strong>NOT</strong> runtime verification. Runtime proof requires executing the sanitized workflow skeleton across Approve, Reject, Timeout, and Delivery Error paths in an isolated <code>n8n</code> bench.
+      <strong>Important:</strong> A clean static pre-check is <strong>NOT</strong> runtime verification. Runtime proof requires executing a reconstructed test copy based on the sanitized skeleton across Approve, Reject, Timeout, and Delivery Error paths in an isolated <code>n8n</code> bench.
     </div>
     <div class="cta-row">
-      <div class="cta-secondary">The white-label layout below is included in the €349 pack. Start with one workflow for €99. €99 covers up to three eligible Yes/No approval steps in one workflow. Slack steps that use &quot;Capture Who Responded&quot; are not covered yet.</div>
-      <a class="cta-primary" href="https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=sample_report&amp;utm_medium=web&amp;utm_campaign=pilot_v1">Get my €99 audit →</a>
+      <div class="cta-secondary"><strong>Paid audits are not open for orders yet.</strong> It flags potential risks; it is not a runtime test of your workflow.</div>
       <a class="cta-secondary" href="https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html">Run the free local check</a>
     </div>
     <div class="diagnostic-policy">
-      Report within 48 hours of receiving a valid sanitized workflow. If part of it is not ready, you get what is ready and the rest follows. No n8n login or API keys needed.
-      The audit covers only the declared scope: up to three existing Yes/No human-approval steps on Gmail, SMTP, Telegram or Slack in one eligible n8n workflow. Slack steps that use &quot;Capture Who Responded&quot; are not covered yet. Tests run on n8n 2.50.20. A report can be partial or inconclusive. Report within 48 hours of receiving a valid sanitized workflow. If part of it is not ready, you get what is ready and the rest follows. See the <a href="https://github.com/rule-of-two-audit/n8n-approval-gate-bench#delivery-terms">delivery terms</a>.
+      This page shows a synthetic example of an approval-gate report, prepared on an isolated n8n bench. It is not a customer engagement.
     </div>
   </aside>
 
@@ -386,7 +388,7 @@
     <section>
       <h2>Business Risk Found (Plain Language)</h2>
       <p>
-        In the pre-audit workflow, the human-in-the-loop approval step was wired with permissive error handling and an unguarded continuation branch. Whenever an approver did not respond before the wait window expired (Timeout) or the outbound approval email failed to send due to a transient provider error (Delivery Error), the workflow silently bypassed human sign-off and triggered a live store-credit API call without authorization or an operational alert.
+        In the pre-audit workflow, the human-in-the-loop approval step was wired with permissive error handling and an unguarded continuation branch. Whenever an approver did not respond before the wait window expired (Timeout) or the outbound approval email failed to send due to a transient provider error (Delivery Error), the workflow silently bypassed human sign-off and triggered a call to the simulated store-credit API without authorization or an operational alert.
       </p>
     </section>
 
@@ -451,27 +453,20 @@
     <section>
       <h2>Scope &amp; Boundaries</h2>
       <div class="scope-box">
-        <strong>Diagnostic Scope:</strong> This document is a deterministic approval-gate diagnostic on the workflow skeleton across four execution scenarios (Approve, Reject, Timeout, Delivery Error). It does not constitute a full infrastructure penetration test, cloud architecture review, or regulatory attestation.
+        <strong>Diagnostic Scope:</strong> This document is a deterministic approval-gate diagnostic on the workflow skeleton across four execution scenarios (Approve, Reject, Timeout, Delivery Error). It does not constitute a full infrastructure penetration test, cloud architecture review, or regulatory attestation. Slack steps that use &quot;Capture Who Responded&quot; and Telegram steps that use &quot;Approve Within Chat&quot; are not covered yet. Workflows on n8n 3 are accepted; the report then states that its results are not verified on n8n 3.
       </div>
     </section>
   </main>
-  <aside class="no-print" aria-label="Order an audit" style="margin-bottom: 24px;">
+  <aside class="no-print" aria-label="Free workflow check" style="margin-bottom: 24px;">
     <p class="preview-title">Check your own n8n workflow before it goes live</p>
     <div class="static-note">
-      <strong>€99 — one workflow.</strong> A written report, a patch and application instructions where applicable, and 1 free re-check within 7 days. Report within 48 hours of receiving a valid sanitized workflow. If part of it is not ready, you get what is ready and the rest follows.
-      For workflows with an existing Yes/No approval step on Gmail, SMTP, Telegram, or Slack. €99 covers up to three eligible Yes/No approval steps in one workflow. Slack steps that use &quot;Capture Who Responded&quot; are not covered yet.
-      Need client-ready white-label reports? The €349 pack covers 5 workflows, each with up to three eligible Yes/No approval steps. One workflow at a time; each report within 48 hours of its file.
+      Paid audits are not open yet; to hear when they open, watch <a href="https://github.com/rule-of-two-audit/n8n-approval-gate-bench/releases">Releases on GitHub</a> or follow <a href="https://x.com/ruleoftwoaudit">@ruleoftwoaudit</a> on X. You can still run the free browser-based workflow check. It runs in your browser, with no signup, and shows where risks may be, including actions that may run without human approval.
     </div>
     <div class="cta-row">
-      <a class="cta-primary" href="https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=sample_report&amp;utm_medium=web&amp;utm_campaign=pilot_v1">Get my €99 audit →</a>
-      <a class="cta-secondary" href="https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html">Prepare my sanitized workflow for free</a>
+      <a class="cta-primary" href="https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sanitizer.html">Run the free check</a>
     </div>
     <div class="diagnostic-policy">
-      After purchase, send only your sanitized file to hello@ruleoftwoaudit.com. Inspect the sanitized copy before sharing. Never send credentials. Tell us your n8n version and which Slack step has &quot;Capture Who Responded&quot; on, if any. We use what you send us only for your scope check, report and patch instructions. What you send us (the sanitized file and your answers) is analyzed with third-party AI models, which may retain it under their own policies; we delete our own working copies on request.
-      The audit covers only the declared scope: up to three existing Yes/No human-approval steps on Gmail, SMTP, Telegram or Slack in one eligible n8n workflow. Slack steps that use &quot;Capture Who Responded&quot; are not covered yet. Tests run on n8n 2.50.20. A report can be partial or inconclusive. Report within 48 hours of receiving a valid sanitized workflow. If part of it is not ready, you get what is ready and the rest follows. If no part of the report is ready by then, we send you a status update instead, with the date you can expect it. See the <a href="https://github.com/rule-of-two-audit/n8n-approval-gate-bench#delivery-terms">delivery terms</a>.
-    </div>
-    <div class="diagnostic-policy">
-      Mandatory consumer and statutory rights remain unaffected.
+      It flags potential risks; it is not a runtime test of your workflow. Inspect the sanitized copy before sharing it; keep the original and never send credentials.
     </div>
   </aside>
 </body>

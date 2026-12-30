@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; font-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <title>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check v1.1.7 (Local Analysis)</title>
-  <meta name="description" content="Free n8n workflow check with no signup. Find prompt-injection exposure and missing human approvals in your browser, and remove private content before sharing." />
+  <meta name="description" content="Free n8n workflow check with no signup. Find prompt-injection exposure and missing human approvals in your browser, and create a stripped-down copy for review before sharing." />
   <style>
     :root {
       --bg: #0f1117;
@@ -59,7 +59,7 @@
       grid-template-columns: 1fr 1fr;
       gap: 16px;
     }
-    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -197,7 +197,7 @@
   <div class="wrap">
     <header>
       <h1>n8n Rule-of-Two Local Sanitizer &amp; Pre-Check</h1>
-      <p class="sub">Closed-vocabulary structural skeletonizer and static approval-gate pre-check. Workflow analysis runs locally; external links open only when clicked.</p>
+      <p class="sub">Create a stripped-down copy for review before sharing, and find where actions may run without human approval. Workflow analysis runs locally; external links open only when clicked.</p>
       <div class="badge">CSP: default-src 'none' &bull; LOCAL WORKFLOW ANALYSIS &bull; VERIFIABLE SINGLE HTML FILE</div>
       <div class="badge badge-ver">v1.1.7 &bull; mode: closed-vocabulary-skeleton</div>
     </header>
@@ -247,13 +247,11 @@
 
     <div class="links-box">
       <span style="flex-basis: 100%; font-size: 1.15rem; line-height: 1.35;"><strong>Will your workflow still stop for a human before it acts?</strong></span>
-      <span style="flex-basis: 100%; font-size: 0.95rem;">This free check shows where risks may be. In a simulated link visit on an SMTP button gate (n8n 2.50.20), a browser-like request was recorded as approval without a person clicking. Real mail scanners were not tested. For €99, Rule-of-Two Audit reviews up to three eligible Yes/No approval steps in one workflow before you deploy it or hand it to a client: what happens when an approval is given, declined, expires, or fails to arrive. If we find a problem, you receive a patch and instructions. Report within 48 hours of receiving a valid sanitized workflow. If part of it is not ready, you get what is ready and the rest follows. Includes 1 free re-check within 7 days. The audit covers only the declared scope: up to three eligible Yes/No approval steps in one workflow. Slack steps that use &quot;Capture Who Responded&quot; are not covered yet. Tests run on n8n 2.50.20. The report can be partial or inconclusive.</span>
-      <span style="flex-basis: 100%;"><a href="https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=sanitizer&amp;utm_medium=web&amp;utm_campaign=pilot_v1" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #4f8cff; color: #0f1117; padding: 10px 16px; border-radius: 8px; font-size: 1rem;">Get my €99 audit &rarr;</a></span>
-      <span style="flex-basis: 100%;">For workflows with an existing Yes/No approval step on Gmail, SMTP, Telegram, or Slack. No n8n login or API keys needed. We use what you send us only for your scope check, report and patch instructions. What you send us (the sanitized file and your answers) is analyzed with third-party AI models, which may retain it under their own policies; we delete our own working copies on request.</span>
+      <span style="flex-basis: 100%; font-size: 0.95rem;">This free check shows where risks may be. In a simulated link visit on an SMTP button gate (n8n 2.50.20), a browser-like request was recorded as approval without a person clicking. Real mail scanners were not tested. It flags potential risks; it is not a runtime test of your workflow.</span>
+      <span style="flex-basis: 100%; font-size: 0.95rem;">Paid audits are not open yet; to hear when they open, watch <a href="https://github.com/rule-of-two-audit/n8n-approval-gate-bench/releases">Releases on GitHub</a> or follow <a href="https://x.com/ruleoftwoaudit">@ruleoftwoaudit</a> on X.</span>
       <span><a href="https://rule-of-two-audit.github.io/n8n-approval-gate-bench/sample-report.html" target="_blank" rel="noopener noreferrer">See a synthetic sample report</a></span>
-      <span><a href="https://ruleoftwoaudit.gumroad.com/l/n8n-approval-gate-audit?utm_source=sanitizer&amp;utm_medium=web&amp;utm_campaign=pilot_v1" target="_blank" rel="noopener noreferrer">Agencies: 5 white-label workflows for €349</a></span>
       <span><strong>Open-source bench &amp; MIT template:</strong> <a href="https://github.com/rule-of-two-audit/n8n-approval-gate-bench" target="_blank" rel="noopener noreferrer">github.com/rule-of-two-audit/n8n-approval-gate-bench</a></span>
-      <span style="flex-basis: 100%; color: var(--muted); font-size: 0.8rem;">The sanitized skeleton may omit details needed for a conclusive audit. We report such cases as inconclusive; never send credentials or raw workflows. Report within 48 hours of receiving a valid sanitized workflow. If part of it is not ready, you get what is ready and the rest follows. See the <a href="https://github.com/rule-of-two-audit/n8n-approval-gate-bench#delivery-terms" target="_blank" rel="noopener noreferrer">delivery terms</a>.</span>
+      <span style="flex-basis: 100%; color: var(--muted); font-size: 0.8rem;">Inspect the sanitized copy before sharing it; keep the original and never send credentials.</span>
     </div>
 
     <footer>
